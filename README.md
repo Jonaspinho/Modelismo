@@ -72,7 +72,9 @@ O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereç
 - Só os banners dentro da validade aparecem. Com mais de um válido, eles se alternam a cada 10 segundos (`BANNER_MS`). Sem nenhum válido, o banner some.
 - O banner mantém a proporção 3:1 (2172 × 724 px). A página dentro do iframe deve ter exatamente esse tamanho; em telas menores ela é reduzida proporcionalmente, e em telas maiores o banner ocupa no máximo 2172 px de largura.
 - No celular o banner de 2172 × 724 é reduzido proporcionalmente para caber na largura da tela.
-- O iframe roda com `sandbox` (scripts, pop-ups e navegação por clique permitidos). Se o site do banner bloquear exibição em iframe, o espaço fica em branco.
+- O iframe roda com `sandbox` (scripts, mesma origem, formulários, pop-ups e navegação por clique permitidos). Se o site do banner bloquear exibição em iframe, o espaço fica em branco.
+- Links do Google Drive no formato `https://drive.google.com/file/d/ID/preview` funcionam se o arquivo estiver compartilhado como **"Qualquer pessoa com o link"**. Eles mostram o visualizador do Drive, não só a imagem.
+- Para diagnosticar, abra o console do navegador (F12): a página informa quantos banners o CSV tem e quantos estão válidos agora.
 
 ## Observações
 

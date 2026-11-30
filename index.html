@@ -133,7 +133,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   <main>
   <div class="banner-wrap" id="banner" hidden>
     <div class="banner" id="bannerBox" role="complementary" aria-label="Publicidade">
-      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" referrerpolicy="no-referrer" scrolling="no" width="2172" height="724"></iframe>
+      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="2172" height="724"></iframe>
     </div>
   </div>
     <div class="bar">
@@ -422,6 +422,7 @@ function startBanners(text){
     const o={};head.forEach((h,i)=>o[h]=(r[i]||"").trim());
     return{titulo:o.titulo,img:bannerSrc(o.iframe_url||o.imagem_url||""),inicio:o.data_inicio,validade:o.data_validade};
   }).filter(b=>b.img);
+  console.info(`Banners: ${banners.length} no CSV, ${banners.filter(bannerValid).length} válidos agora (${nowKey()})`);
   showBanner();
   if(banners.length>1)setInterval(()=>{if(!document.hidden)showBanner()},BANNER_MS);
 }
@@ -429,7 +430,7 @@ if("ResizeObserver" in window)new ResizeObserver(fitBanner).observe($("bannerBox
 fetch(ghRaw(new URLSearchParams(location.search).get("banners")||BANNERS_URL),{cache:"no-cache"})
   .then(r=>{if(!r.ok)throw 0;return r.text()})
   .then(startBanners)
-  .catch(()=>{});
+  .catch(()=>console.warn("Banners: não foi possível carregar o CSV de banners (confira BANNERS_URL)."));
 </script>
 </body>
 </html>
