@@ -71,8 +71,8 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 .banner-wrap{display:flex;justify-content:center;margin:0 0 18px}
 .banner-wrap[hidden]{display:none}
-.banner{position:relative;width:100%;max-width:728px;aspect-ratio:728/90;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
-.banner iframe{position:absolute;top:0;left:0;width:728px;height:90px;border:0;transform-origin:0 0;background:#fff}
+.banner{position:relative;width:100%;max-width:2172px;aspect-ratio:2172/724;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.banner iframe{position:absolute;top:0;left:0;width:2172px;height:724px;border:0;transform-origin:0 0;background:#fff}
 .empty{grid-column:1/-1;padding:40px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .reader[hidden]{display:none}
@@ -133,7 +133,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   <main>
   <div class="banner-wrap" id="banner" hidden>
     <div class="banner" id="bannerBox" role="complementary" aria-label="Publicidade">
-      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" referrerpolicy="no-referrer" scrolling="no" width="728" height="90"></iframe>
+      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" referrerpolicy="no-referrer" scrolling="no" width="2172" height="724"></iframe>
     </div>
   </div>
     <div class="bar">
@@ -371,7 +371,7 @@ fetch(csvUrl,{cache:"no-cache"})
     $("grid").innerHTML='<div class="empty"><strong>Catálogo indisponível.</strong><p>'+esc(m)+'</p></div>';
   });
 
-/* ---------- Banner 728x90 (lido de um CSV) ---------- */
+/* ---------- Banner 2172 × 724 (lido de um CSV) ---------- */
 /* Endereço do CSV de banners. Colunas: titulo, iframe_url, data_inicio (opcional), data_validade.
    A imagem e o link do banner ficam dentro da página/iframe indicada em iframe_url (o clique acontece dentro do iframe).
    Troque pelo link raw do seu arquivo no GitHub, ou use ?banners=ENDERECO na URL da página. */
@@ -399,7 +399,7 @@ function bannerValid(b){
 }
 function fitBanner(){
   const w=$("bannerBox").clientWidth;
-  $("bannerFrame").style.transform=`scale(${w/728})`;
+  $("bannerFrame").style.transform=`scale(${w/2172})`;
 }
 function showBanner(){
   const ok=banners.filter(bannerValid);

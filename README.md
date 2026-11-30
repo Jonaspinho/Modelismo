@@ -57,7 +57,7 @@ const CSV_URL="https://raw.githubusercontent.com/SEU-USUARIO/SEU-REPOSITORIO/mai
 - Depois de editar o CSV no GitHub (botão de lápis, ou novo commit), basta recarregar a página. O endereço raw pode demorar alguns minutos para refletir a mudança por causa do cache do GitHub.
 - Links relativos de `pdf_url` e `capa_url` (como `pdfs/arquivo.pdf`) são resolvidos a partir do endereço da página, então funcionam quando os PDFs estão no mesmo site do GitHub Pages. Se a página estiver em outro lugar, use links completos.
 
-## Banner 728x90
+## Banner 2172 × 724
 
 O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereço na constante `BANNERS_URL` do `index.html`; também aceita `?banners=ENDERECO` na URL).
 
@@ -68,9 +68,10 @@ O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereç
 | `data_inicio` | Quando começa a aparecer (opcional) |
 | `data_validade` | Quando deixa de aparecer. Só data = vale até o fim desse dia; com hora (`2027-12-31 18:00`) = vale até essa hora. Vazio = sem prazo |
 
-- A imagem e o link do banner ficam **dentro** da página do iframe: o clique acontece nela. Veja `banners/exemplo-1.html` (uma imagem 728x90 dentro de um link).
+- A imagem e o link do banner ficam **dentro** da página do iframe: o clique acontece nela. Veja `banners/exemplo-1.html` (uma imagem 2172 × 724 dentro de um link).
 - Só os banners dentro da validade aparecem. Com mais de um válido, eles se alternam a cada 10 segundos (`BANNER_MS`). Sem nenhum válido, o banner some.
-- No celular o banner de 728x90 é reduzido proporcionalmente para caber na largura da tela.
+- O banner mantém a proporção 3:1 (2172 × 724 px). A página dentro do iframe deve ter exatamente esse tamanho; em telas menores ela é reduzida proporcionalmente, e em telas maiores o banner ocupa no máximo 2172 px de largura.
+- No celular o banner de 2172 × 724 é reduzido proporcionalmente para caber na largura da tela.
 - O iframe roda com `sandbox` (scripts, pop-ups e navegação por clique permitidos). Se o site do banner bloquear exibição em iframe, o espaço fica em branco.
 
 ## Observações
