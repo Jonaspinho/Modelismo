@@ -57,7 +57,7 @@ const CSV_URL="https://raw.githubusercontent.com/SEU-USUARIO/SEU-REPOSITORIO/mai
 - Depois de editar o CSV no GitHub (botão de lápis, ou novo commit), basta recarregar a página. O endereço raw pode demorar alguns minutos para refletir a mudança por causa do cache do GitHub.
 - Links relativos de `pdf_url` e `capa_url` (como `pdfs/arquivo.pdf`) são resolvidos a partir do endereço da página, então funcionam quando os PDFs estão no mesmo site do GitHub Pages. Se a página estiver em outro lugar, use links completos.
 
-## Banner 2061 × 763
+## Banner 1546 × 572
 
 O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereço na constante `BANNERS_URL` do `index.html`; também aceita `?banners=ENDERECO` na URL).
 
@@ -65,13 +65,14 @@ O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereç
 | --- | --- |
 | `titulo` | Nome do banner |
 | `iframe_url` | Página do banner, aberta em um iframe. Pode ser o endereço (`banners/exemplo-1.html`, `https://...`) ou o código `<iframe src="...">` (a página usa só o `src`) |
+| `link_url` | Link aberto **em uma nova janela** ao clicar no banner (por exemplo, um link de redirecionamento). Opcional; só `https://` |
 | `data_inicio` | Quando começa a aparecer (opcional) |
 | `data_validade` | Quando deixa de aparecer. Só data = vale até o fim desse dia; com hora (`2027-12-31 18:00`) = vale até essa hora. Vazio = sem prazo |
 
-- A imagem e o link do banner ficam **dentro** da página do iframe: o clique acontece nela. Veja `banners/exposicao-ferromodelismo-rio-claro-2026.html` (banner real de 2061 × 763) ou `banners/exemplo-1.html` (uma imagem 2061 × 763 dentro de um link).
+- Com `link_url` preenchido, o clique em qualquer parte do banner abre esse link em nova janela. Sem `link_url`, o clique acontece dentro da própria página do iframe. Veja `banners/exposicao-ferromodelismo-rio-claro-2026.html` (banner real de 1546 × 572) ou `banners/exemplo-1.html` (uma imagem 1546 × 572 dentro de um link).
 - Só os banners dentro da validade aparecem. Com mais de um válido, eles se alternam a cada 10 segundos (`BANNER_MS`). Sem nenhum válido, o banner some.
-- O banner mantém a proporção de cerca de 2,7:1 (2061 × 763 px). A página dentro do iframe deve ter exatamente esse tamanho; em telas menores ela é reduzida proporcionalmente, e em telas maiores o banner ocupa no máximo 2061 px de largura.
-- No celular o banner de 2061 × 763 é reduzido proporcionalmente para caber na largura da tela.
+- O banner mantém a proporção de cerca de 2,7:1 (1546 × 572 px). A página dentro do iframe deve ter exatamente esse tamanho; em telas menores ela é reduzida proporcionalmente, e em telas maiores o banner ocupa no máximo 1546 px de largura.
+- No celular o banner de 1546 × 572 é reduzido proporcionalmente para caber na largura da tela.
 - O iframe roda com `sandbox` (scripts, mesma origem, formulários, pop-ups e navegação por clique permitidos). Se o site do banner bloquear exibição em iframe, o espaço fica em branco.
 - Links do Google Drive no formato `https://drive.google.com/file/d/ID/preview` funcionam se o arquivo estiver compartilhado como **"Qualquer pessoa com o link"**. Eles mostram o visualizador do Drive, não só a imagem.
 - Para diagnosticar, abra o console do navegador (F12): a página informa quantos banners o CSV tem e quantos estão válidos agora.

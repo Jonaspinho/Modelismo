@@ -1,10 +1,3 @@
-titulo,iframe_url,data_inicio,data_validade
-Encontro de Ferreomodelismo em Paranapiacaba2026,https://drive.google.com/file/d/18TWZRi_7c3lf-2ui5CF_THiQnZdvYRLg/preview,2026-11-27 17:40:33,2026-11-30 17:40:33
-Convenção Nacional de Plastimodelismo 2026,https://drive.google.com/file/d/1kywmspjQcBWSuwOckLxSVvtWpD0XM2ty/preview,2026-11-27 17:40:33,2026-11-30 17:40:33
-Exposição de Ferromodelismo em Rio Claro 2026,https://drive.google.com/file/d/1rxjbXxa2UZVaLFHdwVicKhCfTj9K7SE9/preview,2026-11-30 14:35:58,2026-12-06 14:35:58
-Festival de Carros Antigos Serra & Mar 2026,https://drive.google.com/file/d/1XYHCqu0gP-pdCS5jbTNXQnhfHKMgp1wc/preview,2026-11-30 15:53:38,2026-12-06 15:53:38
-Feira de Miniaturas no Atrium Shopping 2026,https://drive.google.com/file/d/1xgNsLDStMRCSGUd9SHxe103--Y1atvJq/preview,2026-11-30 15:53:38,2026-12-06 15:53:38
-Encontro de Ferromodelismo em Sorocaba 2027,https://drive.google.com/file/d/16_Rt86UzEV7w9-i-gbzxsp866U9eR0vo/preview,2026-12-08 15:58:56,2027-03-07 00:00:00
-Festival Internacional de Aeromodelismo 2027,https://drive.google.com/file/d/1JS3Ru4dp6HSzeYYA9YWsezuJ8gtf7zVV/preview,2026-12-08 15:58:56,2027-04-26 00:00:00
-Agenda IMAC Brasil 2027,https://drive.google.com/file/d/1_LE-a-fx3RJmvonx7PkkFA5C1bNsBWql/preview,2026-12-08 15:58:56,2027-02-14 00:00:00
-28.º Open de Plastimodelismo 2027,https://drive.google.com/file/d/1EBgrtFvMpUaMca1ZENWL_6e3MTc9H_dg/preview,2026-12-08 15:58:56,2027-03-15 00:00:00
+titulo,iframe_url,link_url,data_inicio,data_validade
+Exposição de Ferromodelismo em Rio Claro 2026,banners/exposicao-ferromodelismo-rio-claro-2026.html,https://example.com/redirecionamento,2026-11-30,2026-12-06 18:00:00
+Banner de exemplo,banners/exemplo-2.html,,,2027-12-31 23:59:00

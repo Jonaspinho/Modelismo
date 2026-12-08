@@ -71,8 +71,10 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 .banner-wrap{display:flex;justify-content:center;margin:0 0 18px}
 .banner-wrap[hidden]{display:none}
-.banner{position:relative;width:100%;max-width:1546;aspect-ratio:1546/572;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
-.banner iframe{position:absolute;top:0;left:0;width:1546;height:572;border:0;transform-origin:0 0;background:#fff}
+.banner{position:relative;width:100%;max-width:1546px;aspect-ratio:1546/572;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.banner a{position:absolute;inset:0;z-index:1;display:block}
+.banner a:not([href]){display:none}
+.banner iframe{position:absolute;top:0;left:0;width:1546px;height:572px;border:0;transform-origin:0 0;background:#fff}
 .empty{grid-column:1/-1;padding:40px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .reader[hidden]{display:none}
@@ -169,6 +171,7 @@ aside .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hove
   <div class="banner-wrap" id="banner" hidden>
     <div class="banner" id="bannerBox" role="complementary" aria-label="Publicidade">
       <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="1546" height="572"></iframe>
+      <a id="bannerLink" target="_blank" rel="noopener noreferrer sponsored" aria-label="Abrir anúncio em nova janela"></a>
     </div>
   </div>
     <div class="bar">
@@ -406,9 +409,10 @@ fetch(csvUrl,{cache:"no-cache"})
     $("grid").innerHTML='<div class="empty"><strong>Catálogo indisponível.</strong><p>'+esc(m)+'</p></div>';
   });
 
-/* ---------- Banner 2061 × 763 (lido de um CSV) ---------- */
-/* Endereço do CSV de banners. Colunas: titulo, iframe_url, data_inicio (opcional), data_validade.
-   A imagem e o link do banner ficam dentro da página/iframe indicada em iframe_url (o clique acontece dentro do iframe).
+/* ---------- Banner 1546 × 572 (lido de um CSV) ---------- */
+/* Endereço do CSV de banners. Colunas: titulo, iframe_url, link_url (opcional), data_inicio (opcional), data_validade.
+   O banner é exibido em um iframe (iframe_url). Se link_url estiver preenchido, o clique no banner abre esse link
+   (por exemplo, um link de redirecionamento) em uma nova janela. Sem link_url, o iframe fica clicável por si só.
    Troque pelo link raw do seu arquivo no GitHub, ou use ?banners=ENDERECO na URL da página. */
 const BANNERS_URL="banners.csv";
 const BANNER_MS=10000;
@@ -443,6 +447,8 @@ function showBanner(){
   $("banner").hidden=false;
   if(b.img!==bShown){$("bannerFrame").src=b.img;bShown=b.img}
   $("bannerFrame").title=b.titulo||"Banner";
+  const a=$("bannerLink");
+  if(b.link){a.href=b.link;a.setAttribute("aria-label",(b.titulo||"Anúncio")+" (abre em nova janela)")}else a.removeAttribute("href");
   fitBanner();
 }
 /* A célula pode ter só o endereço ou o código <iframe src="...">; usa-se apenas o src. */
@@ -455,7 +461,8 @@ function startBanners(text){
   const head=rows[0].map(h=>h.trim().toLowerCase());
   banners=rows.slice(1).map(r=>{
     const o={};head.forEach((h,i)=>o[h]=(r[i]||"").trim());
-    return{titulo:o.titulo,img:bannerSrc(o.iframe_url||o.imagem_url||""),inicio:o.data_inicio,validade:o.data_validade};
+    const link=(o.link_url||"").trim();
+    return{titulo:o.titulo,img:bannerSrc(o.iframe_url||o.imagem_url||""),link:/^https?:\/\//i.test(link)?link:"",inicio:o.data_inicio,validade:o.data_validade};
   }).filter(b=>b.img);
   console.info(`Banners: ${banners.length} no CSV, ${banners.filter(bannerValid).length} válidos agora (${nowKey()})`);
   showBanner();
