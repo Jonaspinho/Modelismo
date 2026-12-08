@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#143424">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>O Porão</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -10,14 +11,13 @@
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  --bg:#e9eef2; --panel:#f7f9fb; --ink:#14213d; --muted:#56637e; --line:#c9d3de; --accent:#2b4bff; --accent-ink:#fff;
+  /* Paleta 60-30-10: crema 60% (fundos), verde abeto 30% (cabeçalho, filtros, capas), rojo tomate 10% (destaques) */
+  --bg:#d2c8af; --panel:#e3dac5; --ink:#143424; --muted:#4b5b45; --line:#b4a88c; --accent:#e84028; --accent-ink:#fff;
+  --verde:#143424; --on-verde:#f1ead8; --on-verde-muted:#bfc7b5;
   --head:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"Instrument Sans","Segoe UI",sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#0f1624;--panel:#18223a;--ink:#e8edf7;--muted:#9aa8c4;--line:#2b3957;--accent:#7f95ff;--accent-ink:#0f1624;color-scheme:dark}
-}
-:root[data-theme="dark"]{--bg:#0f1624;--panel:#18223a;--ink:#e8edf7;--muted:#9aa8c4;--line:#2b3957;--accent:#7f95ff;--accent-ink:#0f1624;color-scheme:dark}
+
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
@@ -71,8 +71,8 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 .banner-wrap{display:flex;justify-content:center;margin:0 0 18px}
 .banner-wrap[hidden]{display:none}
-.banner{position:relative;width:100%;max-width:1546;aspect-ratio:1546/573;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
-.banner iframe{position:absolute;top:0;left:0;width:1546;height:573;border:0;transform-origin:0 0;background:#fff}
+.banner{position:relative;width:100%;max-width:2061px;aspect-ratio:2061/763;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.banner iframe{position:absolute;top:0;left:0;width:2061px;height:763px;border:0;transform-origin:0 0;background:#fff}
 .empty{grid-column:1/-1;padding:40px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .reader[hidden]{display:none}
@@ -88,6 +88,41 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   .toggle{display:block}
 }
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+
+/* ---- Aplicação da paleta 60-30-10 ---- */
+header{background:var(--verde);color:var(--on-verde);padding-bottom:22px;border-bottom:12px solid var(--accent)}
+header p{color:var(--on-verde-muted)}
+aside{background:var(--verde);color:var(--on-verde);border-color:var(--verde);scrollbar-color:rgba(241,234,216,.4) transparent}
+aside h2,aside legend{color:var(--on-verde)}
+aside label.chk .n{color:var(--on-verde-muted)}
+aside input[type=search],aside select{background:#e3dac5;color:var(--verde);border-color:transparent}
+aside button{color:var(--on-verde);border-color:rgba(241,234,216,.45)}
+aside button:hover{border-color:var(--accent)}
+aside :focus-visible{outline-color:var(--on-verde)}
+aside .scroll{scrollbar-color:rgba(241,234,216,.4) transparent;background:
+  linear-gradient(var(--verde) 30%,transparent) center top,
+  linear-gradient(transparent,var(--verde) 70%) center bottom,
+  radial-gradient(farthest-side at 50% 0,rgba(0,0,0,.45),transparent) center top,
+  radial-gradient(farthest-side at 50% 100%,rgba(0,0,0,.45),transparent) center bottom;
+  background-repeat:no-repeat;background-size:100% 26px,100% 26px,100% 9px,100% 9px;background-attachment:local,local,scroll,scroll}
+aside .scroll::-webkit-scrollbar-thumb,aside::-webkit-scrollbar-thumb{background:rgba(241,234,216,.4);background-clip:content-box}
+aside .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);background-clip:content-box}
+.toggle{background:var(--verde);color:var(--on-verde);border-color:var(--verde)}
+.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip{background:var(--accent);color:var(--accent-ink)}
+.card:hover{border-color:var(--accent)}
+.poster{padding:0;justify-content:flex-start;color:var(--verde);background:linear-gradient(170deg,var(--panel),#d9ceb4)}
+.poster .t{display:contents}
+.poster .score{margin:10px 10px 0;z-index:1}
+.poster .t b{margin-top:auto;padding:0 14px 12px;color:var(--verde)}
+.poster .t span{background:var(--accent);color:#fff;opacity:1;padding:20px 14px;font-size:1rem;font-weight:700}
+.score{background:var(--accent);color:#fff}
+.rbar{background:var(--verde);color:var(--on-verde);border-bottom-color:var(--verde)}
+.rbar .meta{color:var(--on-verde-muted)}
+.rbar .btn,.rbar button{color:var(--on-verde);border-color:rgba(241,234,216,.45)}
+.rbar .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.rbar :focus-visible{outline-color:var(--on-verde)}
+.rnote{background:var(--panel)}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8655690012436378"
      crossorigin="anonymous"></script>
@@ -133,7 +168,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   <main>
   <div class="banner-wrap" id="banner" hidden>
     <div class="banner" id="bannerBox" role="complementary" aria-label="Publicidade">
-      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="1546" height="572"></iframe>
+      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="2061" height="763"></iframe>
     </div>
   </div>
     <div class="bar">
@@ -201,7 +236,7 @@ function toFilms(text){
       code:(o.sigla||o.pais||"").slice(0,3).toUpperCase(),
       genres:(o.categorias||"").split(";").map(s=>s.trim()).filter(Boolean),
       pub:parseDate(o.data_publicacao),pubKey:parseKey(o.data_publicacao),cover:safeUrl(o.capa_url),pdf:safeUrl(o.pdf_url),dl:safeUrl(o.download_url),
-      c1:`hsl(${h} 60% 42%)`,c2:`hsl(${h} 65% 14%)`
+      c1:`hsl(150 44% ${18+h%9}%)`,c2:"#143424"
     };
   });
 }
@@ -399,7 +434,7 @@ function bannerValid(b){
 }
 function fitBanner(){
   const w=$("bannerBox").clientWidth;
-  $("bannerFrame").style.transform=`scale(${w/1546})`;
+  $("bannerFrame").style.transform=`scale(${w/2061})`;
 }
 function showBanner(){
   const ok=banners.filter(bannerValid);
