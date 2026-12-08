@@ -71,8 +71,8 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 .banner-wrap{display:flex;justify-content:center;margin:0 0 18px}
 .banner-wrap[hidden]{display:none}
-.banner{position:relative;width:100%;max-width:1981;aspect-ratio:1981/683;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
-.banner iframe{position:absolute;top:0;left:0;width:1981;height:683;border:0;transform-origin:0 0;background:#fff}
+.banner{position:relative;width:100%;max-width:1546;aspect-ratio:1546/572;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.banner iframe{position:absolute;top:0;left:0;width:1546;height:572;border:0;transform-origin:0 0;background:#fff}
 .empty{grid-column:1/-1;padding:40px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .reader[hidden]{display:none}
@@ -168,7 +168,7 @@ aside .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hove
   <main>
   <div class="banner-wrap" id="banner" hidden>
     <div class="banner" id="bannerBox" role="complementary" aria-label="Publicidade">
-      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="1981" height="683"></iframe>
+      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="1546" height="572"></iframe>
     </div>
   </div>
     <div class="bar">
@@ -434,7 +434,7 @@ function bannerValid(b){
 }
 function fitBanner(){
   const w=$("bannerBox").clientWidth;
-  $("bannerFrame").style.transform=`scale(${w/1981})`;
+  $("bannerFrame").style.transform=`scale(${w/1546})`;
 }
 function showBanner(){
   const ok=banners.filter(bannerValid);
