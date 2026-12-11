@@ -89,6 +89,7 @@ As cores estão nas variáveis do começo do CSS do `index.html` (`--bg`, `--pan
 
 ## Observações
 
+- Os números ao lado de cada revista e categoria no menu de filtros se atualizam conforme os filtros marcados: cada um mostra quantas revistas apareceriam ao marcar aquela opção, respeitando país, década, busca e o outro grupo de caixas. Opções com 0 ficam esmaecidas.
 - Na lista de categorias, marcar mais de uma mostra as revistas que têm qualquer uma delas (ex.: Aeromodelismo + Ferromodelismo mostra as duas categorias). Os filtros de país, década e busca continuam restringindo o resultado.
 - O catálogo carrega conforme a rolagem: 12 revistas por vez, e mais 12 a cada vez que o fim da lista se aproxima. O tamanho do bloco está na constante `PAGE`, no `index.html`.
 - PDFs hospedados no próprio repositório abrem no leitor sem problemas. Links de outros sites só abrem se o site permitir exibição em iframe; o botão **Abrir em nova aba** serve de alternativa.

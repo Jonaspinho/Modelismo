@@ -26,12 +26,13 @@ header{padding:28px clamp(16px,4vw,48px) 8px}
 h1{font:800 clamp(2rem,5vw,3.4rem)/1 var(--head);margin:0;letter-spacing:-.02em}
 header p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .layout{display:grid;grid-template-columns:270px 1fr;gap:28px;padding:20px clamp(16px,4vw,48px) 48px;align-items:start}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
 aside h2{font:700 1.05rem var(--head);margin:0 0 12px}
 fieldset{border:0;padding:0;margin:0 0 18px}
 legend{font:600 .9rem var(--body);padding:0;margin-bottom:8px}
 label.chk{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:.95rem}
 label.chk input{accent-color:var(--accent);width:16px;height:16px}
+label.chk.zero{opacity:.45}
 label.chk .n{margin-left:auto;color:var(--muted);font-size:.8rem}
 input[type=search],select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 button,.btn{font:600 .9rem var(--body);cursor:pointer;border-radius:8px;padding:9px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;display:inline-block}
@@ -65,10 +66,10 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
     radial-gradient(farthest-side at 50% 100%,rgba(0,0,0,.22),transparent) center bottom;
   background-repeat:no-repeat;background-size:100% 26px,100% 26px,100% 9px,100% 9px;
   background-attachment:local,local,scroll,scroll}
-.scroll::-webkit-scrollbar,aside::-webkit-scrollbar{width:8px}
-.scroll::-webkit-scrollbar-track,aside::-webkit-scrollbar-track{background:transparent}
-.scroll::-webkit-scrollbar-thumb,aside::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:content-box}
-.scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
+.scroll::-webkit-scrollbar{width:8px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.scroll::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 .banner-wrap{display:flex;justify-content:center;margin:0 0 18px}
 .banner-wrap[hidden]{display:none}
 .banner{position:relative;width:100%;max-width:1546px;aspect-ratio:1546/572;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
@@ -85,7 +86,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .rnote{margin:0;padding:8px clamp(12px,3vw,28px);font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}
 @media (max-width:760px){
   .layout{grid-template-columns:1fr}
-  aside{position:static;display:none;max-height:none;overflow:visible}
+  aside{display:none}
   aside.open{display:block}
   .toggle{display:block}
 }
@@ -94,7 +95,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 /* ---- Aplicação da paleta 60-30-10 ---- */
 header{background:var(--verde);color:var(--on-verde);padding-bottom:22px;border-bottom:12px solid var(--accent)}
 header p{color:var(--on-verde-muted)}
-aside{background:var(--verde);color:var(--on-verde);border-color:var(--verde);scrollbar-color:rgba(241,234,216,.4) transparent}
+aside{background:var(--verde);color:var(--on-verde);border-color:var(--verde)}
 aside h2,aside legend{color:var(--on-verde)}
 aside label.chk .n{color:var(--on-verde-muted)}
 aside input[type=search],aside select{background:#e3dac5;color:var(--verde);border-color:transparent}
@@ -107,8 +108,8 @@ aside .scroll{scrollbar-color:rgba(241,234,216,.4) transparent;background:
   radial-gradient(farthest-side at 50% 0,rgba(0,0,0,.45),transparent) center top,
   radial-gradient(farthest-side at 50% 100%,rgba(0,0,0,.45),transparent) center bottom;
   background-repeat:no-repeat;background-size:100% 26px,100% 26px,100% 9px,100% 9px;background-attachment:local,local,scroll,scroll}
-aside .scroll::-webkit-scrollbar-thumb,aside::-webkit-scrollbar-thumb{background:rgba(241,234,216,.4);background-clip:content-box}
-aside .scroll::-webkit-scrollbar-thumb:hover,aside::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);background-clip:content-box}
+aside .scroll::-webkit-scrollbar-thumb{background:rgba(241,234,216,.4);background-clip:content-box}
+aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);background-clip:content-box}
 .toggle{background:var(--verde);color:var(--on-verde);border-color:var(--verde)}
 .primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .chip{background:var(--accent);color:var(--accent-ink)}
@@ -291,14 +292,29 @@ function reset(){
   $("decade").value="";$("country").value="";$("q").value="";$("sort").value="pub";
   render();
 }
-function render(){
-  let list=films.map((f,i)=>({...f,i})).filter(f=>
-    (!state.series.size||state.series.has(f.series))&&
-    (!state.genres.size||[...state.genres].some(g=>f.genres.includes(g)))&&
+/* Filtros ativos. "skip" ignora um grupo (series ou genres) para calcular as contagens dele. */
+function passes(f,skip){
+  return (skip==="series"||!state.series.size||state.series.has(f.series))&&
+    (skip==="genres"||!state.genres.size||[...state.genres].some(g=>f.genres.includes(g)))&&
     (!state.decade||Math.floor(f.year/10)*10==state.decade)&&
     (!state.country||f.country===state.country)&&
-    (!state.q||f.title.toLowerCase().includes(state.q))
-  );
+    (!state.q||f.title.toLowerCase().includes(state.q));
+}
+/* Cada número mostra quantas revistas apareceriam ao marcar aquela opção, respeitando
+   os outros filtros (país, década, busca e o outro grupo de caixas). */
+function updateCounts(){
+  const upd=(sel,skip,test)=>document.querySelectorAll(sel+" label.chk").forEach(l=>{
+    const inp=l.querySelector("input");
+    const n=films.filter(f=>passes(f,skip)&&test(f,inp.value)).length;
+    l.querySelector(".n").textContent=n;
+    l.classList.toggle("zero",n===0&&!inp.checked);
+  });
+  upd("#series","series",(f,v)=>f.series===v);
+  upd("#genres","genres",(f,v)=>f.genres.includes(v));
+}
+function render(){
+  let list=films.map((f,i)=>({...f,i})).filter(f=>passes(f));
+  updateCounts();
   const s=state.sort;
   list.sort((a,b)=>s==="pub"?(b.pubKey.localeCompare(a.pubKey)||a.title.localeCompare(b.title,"pt-BR")):s==="year-desc"?b.year-a.year:s==="year-asc"?a.year-b.year:a.title.localeCompare(b.title,"pt-BR"));
   $("count").textContent=list.length===1?"1 revista":`${list.length} revistas`;
