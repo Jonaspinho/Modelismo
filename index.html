@@ -128,6 +128,50 @@ aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);bac
 .rbar .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .rbar :focus-visible{outline-color:var(--on-verde)}
 .rnote{background:var(--panel)}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tabs a{padding:8px 18px;border-radius:99px;color:var(--on-verde);text-decoration:none;font:600 .95rem var(--body);border:1px solid rgba(241,234,216,.4)}
+.tabs a:hover{border-color:var(--on-verde)}
+.tabs a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.ncard .nimg{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff;font:800 3rem var(--head);overflow:hidden}
+.ncard .nimg img{width:100%;height:100%;object-fit:cover;display:block}
+.ncard .info{flex:1}
+.ncats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ncats span{background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:600}
+.ncard .nmeta{font-size:.8rem;margin:4px 0 8px}
+.nbody{flex:1;overflow:auto;background:var(--panel)}
+.nbody .ncover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.nbody .atitle{margin-top:.2em}
+.article{max-width:760px;margin:0 auto;padding:24px clamp(16px,4vw,28px) 48px;font-size:1.05rem;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+.article h1,.article h2,.article h3,.article h4{font-family:var(--head);line-height:1.15;margin:1.4em 0 .5em;letter-spacing:-.01em}
+.article h1{font-size:2rem}.article h2{font-size:1.6rem}.article h3{font-size:1.3rem}.article h4{font-size:1.1rem}
+.article p{margin:0 0 1em}
+.article img{max-width:100%;height:auto;border-radius:8px}
+.article blockquote{border-left:4px solid var(--accent);margin:1.2em 0;padding:.3em 1em;background:var(--bg)}
+.article table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+.article td,.article th{border:1px solid var(--line);padding:6px 10px;min-width:60px}
+.article th{background:var(--bg)}
+.article pre{background:var(--verde);color:var(--on-verde);padding:12px 14px;border-radius:8px;overflow:auto}
+.article code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.article iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
+.article a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+.article hr{border:0;border-top:2px solid var(--line);margin:1.6em 0}
+.article mark{background:#f3d36b;padding:0 .15em}
+/* ---------- Tema de Natal: neve e luzinhas (para remover, apague os blocos "NATAL") ---------- */
+header{position:relative}
+.lights{position:absolute;top:0;left:0;right:0;height:26px;pointer-events:none;overflow:hidden;animation:twinkle 2.6s ease-in-out infinite alternate;
+  background:
+    linear-gradient(rgba(241,234,216,.45),rgba(241,234,216,.45)) 0 5px/100% 1px no-repeat,
+    radial-gradient(circle at 10px 13px,#e84028 0 5px,transparent 6px) 0 0/90px 26px repeat-x,
+    radial-gradient(circle at 10px 13px,#f3d36b 0 5px,transparent 6px) 22px 0/90px 26px repeat-x,
+    radial-gradient(circle at 10px 13px,#f1ead8 0 5px,transparent 6px) 45px 0/90px 26px repeat-x,
+    radial-gradient(circle at 10px 13px,#7fb08a 0 5px,transparent 6px) 67px 0/90px 26px repeat-x}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#snow[hidden]{display:none}
+.snowbtn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:35;background:var(--verde);color:var(--on-verde);border:1px solid rgba(241,234,216,.5);border-radius:99px;padding:8px 14px;font:600 .85rem var(--body);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.snowbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-reduced-motion:reduce){.lights{animation:none}}
 </style>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NPSJ6F3L"></script>
 <script>
@@ -139,9 +183,12 @@ aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);bac
      crossorigin="anonymous"></script>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
 <header>
+  <div class="lights" aria-hidden="true"></div>
   <h1>O Porão</h1>
-  <p>Filtre por categoria, país e década. Clique em uma revista para ler o PDF.</p>
+  <p id="hdrText">Filtre por categoria, país e década. Clique em uma revista para ler o PDF.</p>
+  <nav class="tabs" aria-label="Seções"><a href="#revistas" id="tabMag" aria-current="page">Revistas</a><a href="#noticias" id="tabNews">Notícias</a></nav>
 </header>
 
 <div class="layout">
@@ -149,6 +196,7 @@ aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);bac
     <button class="toggle" id="toggle" aria-expanded="false" aria-controls="filters">Mostrar filtros</button>
     <aside id="filters" aria-label="Filtros">
       <h2>Filtros</h2>
+      <div id="magFilters">
       <fieldset>
         <legend>Buscar</legend>
         <input type="search" id="q" placeholder="Título da revista" aria-label="Buscar por título">
@@ -173,6 +221,15 @@ aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);bac
         </select>
       </fieldset>
       <button id="clear">Limpar filtros</button>
+      </div>
+      <div id="newsFilters" hidden>
+        <fieldset>
+          <legend>Buscar</legend>
+          <input type="search" id="nq" placeholder="Título, resumo ou autor" aria-label="Buscar notícias">
+        </fieldset>
+        <fieldset id="ncats"><legend>Categoria</legend></fieldset>
+        <button id="nclear">Limpar filtros</button>
+      </div>
     </aside>
   </div>
 
@@ -183,6 +240,7 @@ aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);bac
       <a id="bannerLink" target="_blank" rel="noopener noreferrer sponsored" aria-label="Abrir anúncio em nova janela"></a>
     </div>
   </div>
+    <div id="magView">
     <div class="bar">
       <span id="count" aria-live="polite"></span>
       <div class="chips" id="chips"></div>
@@ -190,6 +248,16 @@ aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);bac
     <div class="grid" id="grid"></div>
     <div id="sentinel" aria-hidden="true"></div>
     <p id="more" role="status"></p>
+    </div>
+    <div id="newsView" hidden>
+      <div class="bar">
+        <span id="ncount" aria-live="polite"></span>
+        <div class="chips" id="nchips"></div>
+      </div>
+      <div class="news-grid" id="newsGrid"></div>
+      <div id="nsentinel" aria-hidden="true"></div>
+      <p id="nmore" role="status"></p>
+    </div>
   </main>
 </div>
 
@@ -203,6 +271,15 @@ aside .scroll::-webkit-scrollbar-thumb:hover{background:rgba(241,234,216,.7);bac
   </div>
   <iframe class="rframe" id="rFrame" title="Leitor de PDF"></iframe>
   <p class="rnote" id="rNote">Se o PDF não aparecer aqui, use “Abrir em nova aba”: alguns sites não permitem exibição dentro de outra página.</p>
+</div>
+
+<div class="reader" id="newsReader" hidden role="dialog" aria-modal="true" aria-labelledby="nTitle">
+  <div class="rbar">
+    <strong id="nTitle"></strong>
+    <span class="meta" id="nMeta"></span>
+    <button class="primary" id="nClose">Fechar</button>
+  </div>
+  <div class="nbody" id="nBody"></div>
 </div>
 
 <script>
@@ -497,6 +574,235 @@ fetch(ghRaw(new URLSearchParams(location.search).get("banners")||BANNERS_URL),{c
   .then(r=>{if(!r.ok)throw 0;return r.text()})
   .then(startBanners)
   .catch(()=>console.warn("Banners: não foi possível carregar o CSV de banners (confira BANNERS_URL)."));
+
+/* ---------- Notícias (lidas de noticias.csv) ---------- */
+/* Colunas: id, titulo, resumo, categoria (várias separadas por ;), autor, data_publicacao, status, imagem_url, conteudo_html.
+   O arquivo é gerado pelo editor (noticias-editor.html). Troque o endereço pelo link raw do GitHub, ou use ?news=ENDERECO. */
+const NEWS_URL="noticias.csv";
+let news=[],newsLoaded=false,nCur=[],nShown=0;
+const nState={q:"",cats:new Set()},NPAGE=9;
+const ptSort=(a,b)=>a.localeCompare(b,"pt-BR");
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+/* ---------- Limpeza de HTML (lista de permissões) ---------- */
+const OK_TAGS=new Set("p br strong b em i u s strike del sub sup h1 h2 h3 h4 ul ol li blockquote a img table thead tbody tfoot tr th td hr pre code span div figure figcaption iframe mark".split(" "));
+const DROP_TAGS=new Set("script style object embed link meta form input button textarea select svg math base title noscript template frame frameset".split(" "));
+const ATTRS={a:["href","title"],img:["src","alt","title","width","height"],iframe:["src","width","height","title"],td:["colspan","rowspan"],th:["colspan","rowspan","scope"]};
+const STYLE_OK=new Set("color background-color font-size font-family font-weight font-style text-decoration text-align margin-left line-height width height".split(" "));
+function cleanStyle(v){
+  return String(v).split(";").map(d=>{
+    const i=d.indexOf(":");if(i<0)return "";
+    const p=d.slice(0,i).trim().toLowerCase(),val=d.slice(i+1).trim();
+    return STYLE_OK.has(p)&&/^[\w\s#%.,()\-'"]+$/.test(val)&&!/url\(|expression|javascript/i.test(val)?`${p}:${val}`:"";
+  }).filter(d=>d&&d!=="font-size:1.05rem").join(";");
+}
+function safeHref(u){u=String(u||"").trim();return /^(https?:|mailto:|tel:|#)/i.test(u)||!/:/.test(u)?u:""}
+function safeImgSrc(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)||/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)||(u&&!/:/.test(u))?u:""}
+function okEmbed(u){return /^https:\/\/(www\.youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/)[\w-]+/i.test(u||"")}
+function sanitizeHtml(html){
+  const doc=new DOMParser().parseFromString("<body>"+String(html||""),"text/html");
+  const clean=node=>{
+    for(const c of [...node.childNodes]){
+      if(c.nodeType===3)continue;
+      if(c.nodeType!==1){c.remove();continue}
+      const t=c.tagName.toLowerCase();
+      if(DROP_TAGS.has(t)){c.remove();continue}
+      if(!OK_TAGS.has(t)){clean(c);c.replaceWith(...c.childNodes);continue}
+      for(const a of [...c.attributes]){
+        const n=a.name.toLowerCase();
+        if(n==="style"){const s=cleanStyle(a.value);s?c.setAttribute("style",s):c.removeAttribute("style");continue}
+        if(!(ATTRS[t]||[]).includes(n)){c.removeAttribute(a.name);continue}
+        if(n==="href"){const u=safeHref(a.value);u?c.setAttribute("href",u):c.removeAttribute("href")}
+        if(n==="src"&&t==="img"){const u=safeImgSrc(a.value);u?c.setAttribute("src",u):c.removeAttribute("src")}
+      }
+      if(t==="span"&&!c.attributes.length){clean(c);c.replaceWith(...c.childNodes);continue}
+      if(t==="img"){if(!c.getAttribute("src")){c.remove();continue}c.setAttribute("loading","lazy")}
+      if(t==="iframe"){
+        if(!okEmbed(c.getAttribute("src"))){c.remove();continue}
+        c.setAttribute("loading","lazy");c.setAttribute("allowfullscreen","");
+        c.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+        c.setAttribute("title",c.getAttribute("title")||"Vídeo");
+        c.removeAttribute("width");c.removeAttribute("height");
+      }
+      if(t==="a"&&/^https?:/i.test(c.getAttribute("href")||"")){c.setAttribute("target","_blank");c.setAttribute("rel","noopener noreferrer")}
+      clean(c);
+    }
+  };
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
+
+
+function toNews(text){
+  const rows=parseCSV(text);if(rows.length<2)return [];
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  const now=nowKey();
+  return rows.slice(1).map(r=>{
+    const o={};head.forEach((h,i)=>o[h]=r[i]||"");
+    const title=(o.titulo||"").trim();
+    return{
+      id:(o.id||"").trim()||slug(title),title,summary:(o.resumo||"").trim(),
+      cats:(o.categoria||"").split(";").map(s=>s.trim()).filter(Boolean),
+      author:(o.autor||"").trim(),key:parseKey(o.data_publicacao),date:parseDate(o.data_publicacao),
+      status:(o.status||"publicado").trim().toLowerCase(),
+      img:safeImgSrc(o.imagem_url),html:o.conteudo_html||"",h:hue(title)
+    };
+  }).filter(n=>n.title&&n.status==="publicado"&&(!n.key||n.key<=now))
+    .sort((a,b)=>b.key.localeCompare(a.key)||ptSort(a.title,b.title));
+}
+function newsPass(n,skipCats){
+  return (skipCats||!nState.cats.size||n.cats.some(c=>nState.cats.has(c)))&&
+    (!nState.q||`${n.title} ${n.summary} ${n.author}`.toLowerCase().includes(nState.q));
+}
+function buildNewsFilters(){
+  const box=$("ncats");
+  box.innerHTML='<legend>Categoria</legend><div class="scroll" tabindex="0" role="group" aria-label="Categoria"></div>';
+  const list=box.querySelector(".scroll");
+  [...new Set(news.flatMap(n=>n.cats))].sort(ptSort).forEach(name=>{
+    const l=document.createElement("label");l.className="chk";
+    l.innerHTML=`<input type="checkbox" value="${esc(name)}"><span>${esc(name)}</span><span class="n">0</span>`;
+    l.querySelector("input").addEventListener("change",e=>{e.target.checked?nState.cats.add(name):nState.cats.delete(name);renderNews()});
+    list.appendChild(l);
+  });
+}
+function newsCardHtml(n){
+  const bg=`--c1:hsl(${n.h} 55% 40%);--c2:hsl(${n.h} 60% 14%)`;
+  return `<button class="card ncard" data-id="${esc(n.id)}" aria-label="Ler a notícia ${esc(n.title)}">
+    <div class="nimg" style="${bg}">${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy">`:`<span aria-hidden="true">${esc(n.title.charAt(0).toUpperCase())}</span>`}</div>
+    <div class="info">
+      ${n.cats.length?`<div class="ncats">${n.cats.map(c=>`<span>${esc(c)}</span>`).join("")}</div>`:""}
+      <h3>${esc(n.title)}</h3>
+      <p class="nmeta">${[n.date?fmt(n.date):"",n.author].filter(Boolean).map(esc).join(" · ")}</p>
+      ${n.summary?`<p>${esc(n.summary)}</p>`:""}
+    </div></button>`;
+}
+function renderNews(){
+  document.querySelectorAll("#ncats label.chk").forEach(l=>{
+    const inp=l.querySelector("input");
+    const k=news.filter(n=>newsPass(n,true)&&n.cats.includes(inp.value)).length;
+    l.querySelector(".n").textContent=k;l.classList.toggle("zero",k===0&&!inp.checked);
+  });
+  nCur=news.filter(n=>newsPass(n));nShown=0;
+  $("ncount").textContent=nCur.length===1?"1 notícia":`${nCur.length} notícias`;
+  const chips=$("nchips");chips.innerHTML="";
+  nState.cats.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c+" ×";b.setAttribute("aria-label","Remover filtro "+c);
+    b.onclick=()=>{nState.cats.delete(c);document.querySelectorAll("#ncats input").forEach(i=>{if(i.value===c)i.checked=false});renderNews()};chips.appendChild(b)});
+  $("newsGrid").innerHTML="";
+  if(!newsLoaded){$("newsGrid").innerHTML='<div class="empty">Carregando notícias…</div>';return}
+  if(!nCur.length){
+    $("newsGrid").innerHTML=`<div class="empty"><strong>${news.length?"Nenhuma notícia encontrada.":"Nenhuma notícia publicada ainda."}</strong>${news.length?'<p>Remova um filtro para ver mais notícias.</p><button class="primary" onclick="resetNews()">Limpar filtros</button>':""}</div>`;
+    $("nmore").textContent="";return;
+  }
+  showMoreNews();
+}
+function showMoreNews(){
+  const next=nCur.slice(nShown,nShown+NPAGE);
+  $("newsGrid").insertAdjacentHTML("beforeend",next.map(newsCardHtml).join(""));
+  nShown+=next.length;
+  $("nmore").textContent=nShown<nCur.length?`Mostrando ${nShown} de ${nCur.length}. Role para carregar mais.`:"";
+  if(io2&&nShown<nCur.length){io2.unobserve($("nsentinel"));io2.observe($("nsentinel"))}
+}
+const io2=window.IntersectionObserver?new IntersectionObserver(es=>{if(es[0].isIntersecting&&nShown<nCur.length)showMoreNews()},{rootMargin:"400px"}):null;
+if(io2)io2.observe($("nsentinel"));
+function resetNews(){
+  nState.q="";nState.cats.clear();$("nq").value="";
+  document.querySelectorAll("#ncats input").forEach(i=>i.checked=false);renderNews();
+}
+$("nq").addEventListener("input",e=>{nState.q=e.target.value.trim().toLowerCase();renderNews()});
+$("nclear").addEventListener("click",resetNews);
+$("newsGrid").addEventListener("click",e=>{const c=e.target.closest(".ncard");if(c){lastNewsCard=c;location.hash="noticia-"+c.dataset.id}});
+
+/* Leitura da notícia */
+let lastNewsCard=null,openId="";
+function showArticle(n){
+  openId=n.id;
+  $("nTitle").textContent=n.title;
+  $("nMeta").textContent=[n.date?fmt(n.date):"",n.author,n.cats.join(", ")].filter(Boolean).join(" · ");
+  const body=sanitizeHtml(n.html)||(n.summary?`<p>${esc(n.summary)}</p>`:"");
+  $("nBody").innerHTML=`<article class="article">${n.img?`<img class="ncover" src="${esc(n.img)}" alt="">`:""}<h1 class="atitle">${esc(n.title)}</h1>${body}</article>`;
+  $("nBody").scrollTop=0;
+  $("newsReader").hidden=false;document.body.style.overflow="hidden";
+  document.title=n.title+" — O Porão";
+  $("nClose").focus();
+}
+function hideArticle(){
+  if(!openId&&$("newsReader").hidden)return;
+  openId="";$("newsReader").hidden=true;$("nBody").innerHTML="";
+  document.body.style.overflow="";document.title="O Porão";
+  if(lastNewsCard&&document.body.contains(lastNewsCard))lastNewsCard.focus();
+}
+$("nClose").addEventListener("click",()=>{location.hash="noticias"});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("newsReader").hidden)location.hash="noticias"});
+
+/* Seções e endereço (#revistas, #noticias, #noticia-ID) */
+function setView(v){
+  const isNews=v==="news";
+  $("magView").hidden=isNews;$("newsView").hidden=!isNews;
+  $("magFilters").hidden=isNews;$("newsFilters").hidden=!isNews;
+  $("tabMag").toggleAttribute("aria-current",!isNews);if(!isNews)$("tabMag").setAttribute("aria-current","page");
+  $("tabNews").toggleAttribute("aria-current",isNews);if(isNews)$("tabNews").setAttribute("aria-current","page");
+  $("hdrText").textContent=isNews?"Novidades do mundo do modelismo. Clique em uma notícia para ler.":"Filtre por categoria, país e década. Clique em uma revista para ler o PDF.";
+}
+function route(){
+  const h=location.hash.replace(/^#/,"");
+  if(h.startsWith("noticia-")){
+    setView("news");
+    const id=decodeURIComponent(h.slice(8)),n=news.find(x=>x.id===id);
+    if(n){if(openId!==id)showArticle(n)}
+    else{hideArticle();if(newsLoaded)location.replace("#noticias")}
+  }else{
+    hideArticle();setView(h==="noticias"?"news":"mag");
+  }
+}
+addEventListener("hashchange",route);
+fetch(ghRaw(new URLSearchParams(location.search).get("news")||NEWS_URL),{cache:"no-cache"})
+  .then(r=>{if(!r.ok)throw new Error("resposta "+r.status);return r.text()})
+  .then(t=>{news=toNews(t)})
+  .catch(()=>{news=[];console.warn("Notícias: não foi possível carregar noticias.csv (confira NEWS_URL).")})
+  .finally(()=>{newsLoaded=true;buildNewsFilters();renderNews();route()});
+renderNews();route();
+
+/* ---------- NATAL: neve animada ---------- */
+(function(){
+  const cv=$("snow"),ctx=cv.getContext("2d");
+  const btn=document.createElement("button");
+  btn.type="button";btn.className="snowbtn";btn.setAttribute("aria-label","Ligar ou desligar a neve");
+  document.body.appendChild(btn);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let on=!reduce,flakes=[],raf=0,last=0,W=0,H=0,dpr=1;
+  try{const v=localStorage.getItem("porao_neve");if(v!==null)on=v==="1"}catch{}
+  function size(){
+    dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.min(150,Math.max(45,W/9)));
+    while(flakes.length<n)flakes.push(make(true));
+    flakes.length=n;
+  }
+  function make(anywhere){
+    const r=1+Math.random()*3.2;
+    return{x:Math.random()*W,y:anywhere?Math.random()*H:-8,r,v:25+r*14+Math.random()*18,ph:Math.random()*6.28,sw:.4+Math.random()*.9,a:.6+Math.random()*.4};
+  }
+  function frame(t){
+    raf=requestAnimationFrame(frame);
+    const dt=Math.min(.05,(t-last)/1000||0);last=t;
+    ctx.clearRect(0,0,W,H);
+    for(const f of flakes){
+      f.y+=f.v*dt;f.ph+=f.sw*dt;f.x+=Math.sin(f.ph)*18*dt;
+      if(f.y>H+8||f.x<-10||f.x>W+10){Object.assign(f,make(false));f.x=Math.random()*W}
+      ctx.fillStyle=`rgba(20,52,36,${.1*f.a})`;ctx.beginPath();ctx.arc(f.x,f.y,f.r+1.4,0,6.283);ctx.fill();
+      ctx.fillStyle=`rgba(255,255,255,${f.a})`;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
+    }
+  }
+  function apply(){
+    btn.setAttribute("aria-pressed",on);btn.textContent=on?"❄ Neve: ligada":"❄ Neve: desligada";
+    cv.hidden=!on;cancelAnimationFrame(raf);
+    if(on){size();last=performance.now();raf=requestAnimationFrame(frame)}
+    try{localStorage.setItem("porao_neve",on?"1":"0")}catch{}
+  }
+  btn.addEventListener("click",()=>{on=!on;apply()});
+  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(on)size()},150)});
+  apply();
+})();
 </script>
 </body>
 </html>
