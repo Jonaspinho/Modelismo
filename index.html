@@ -172,6 +172,24 @@ header{position:relative}
 .snowbtn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:35;background:var(--verde);color:var(--on-verde);border:1px solid rgba(241,234,216,.5);border-radius:99px;padding:8px 14px;font:600 .85rem var(--body);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .snowbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (prefers-reduced-motion:reduce){.lights{animation:none}}
+/* NATAL: neve acumulada em algumas superfícies (só aparece com a neve ligada; vai se formando aos poucos) */
+:root{--cap-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M0 14V9C6 9 7 3 14 3s9 5 16 4 8-5 15-4 10 6 15 6v5z' fill='%23fff'/%3E%3C/svg%3E");--cap-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M0 0V5C6 5 7 11 14 11s9-5 16-4 8 5 15 4 10-6 15-6V0z' fill='%23fff'/%3E%3C/svg%3E")}
+aside,.banner-wrap,.tabs a,.card{position:relative}
+@keyframes pile{from{height:0}to{height:var(--h)}}
+html.snow-on aside::before,html.snow-on .banner-wrap::before,html.snow-on .tabs a::before,html.snow-on .snowbtn::before{
+  content:"";position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:-1px;height:var(--h,14px);
+  background:var(--cap-up) repeat-x left bottom/60px 14px;pointer-events:none;z-index:2;
+  filter:drop-shadow(0 1px 1px rgba(20,52,36,.35));animation:pile var(--t,70s) cubic-bezier(.15,.6,.25,1) both}
+html.snow-on aside::before{left:18px;right:18px;--h:14px;--t:80s}
+html.snow-on .banner-wrap::before{left:50%;right:auto;width:min(100%,1546px);transform:translateX(-50%);--h:14px;--t:100s}
+html.snow-on .tabs a::before{left:12px;right:12px;--h:8px;--t:50s;background-size:40px 9px}
+html.snow-on .snowbtn::before{left:12px;right:12px;--h:8px;--t:60s;background-size:40px 9px}
+html.snow-on .card:nth-child(3n+1)::after,html.snow-on .card:nth-child(5n+3)::after{
+  content:"";position:absolute;top:0;left:0;right:0;--h:13px;height:var(--h);z-index:3;pointer-events:none;
+  background:var(--cap-down) repeat-x left top/60px 14px;filter:drop-shadow(0 1px 1px rgba(20,52,36,.3));
+  animation:pile var(--t,90s) cubic-bezier(.15,.6,.25,1) both}
+html.snow-on .card:nth-child(5n+3)::after{--h:8px;--t:60s;background-size:40px 9px}
+@media (prefers-reduced-motion:reduce){html.snow-on aside::before,html.snow-on .banner-wrap::before,html.snow-on .tabs a::before,html.snow-on .snowbtn::before,html.snow-on .card::after{animation:none}}
 </style>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NPSJ6F3L"></script>
 <script>
@@ -795,7 +813,7 @@ renderNews();route();
   }
   function apply(){
     btn.setAttribute("aria-pressed",on);btn.textContent=on?"❄ Neve: ligada":"❄ Neve: desligada";
-    cv.hidden=!on;cancelAnimationFrame(raf);
+    cv.hidden=!on;document.documentElement.classList.toggle("snow-on",on);cancelAnimationFrame(raf);
     if(on){size();last=performance.now();raf=requestAnimationFrame(frame)}
     try{localStorage.setItem("porao_neve",on?"1":"0")}catch{}
   }

@@ -87,6 +87,41 @@ O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereç
 
 As cores estão nas variáveis do começo do CSS do `index.html` (`--bg`, `--panel`, `--verde`, `--accent`).
 
+## Notícias
+
+O `index.html` tem duas abas: **Revistas** e **Notícias** (`#revistas` e `#noticias`). As notícias vêm do arquivo `noticias.csv`, que você gera e edita na página `noticias-editor.html`.
+
+| Coluna | Conteúdo |
+| --- | --- |
+| `id` | Identificador usado no link da notícia (`index.html#noticia-ID`) |
+| `titulo` | Título (obrigatório) |
+| `resumo` | Texto curto do card |
+| `categoria` | Uma ou mais, separadas por `;` |
+| `autor` | Nome do autor |
+| `data_publicacao` | Data e hora (`AAAA-MM-DD HH:MM:SS`). Datas futuras deixam a notícia agendada |
+| `status` | `publicado` ou `rascunho` (rascunho não aparece no site) |
+| `imagem_url` | Imagem de capa (link ou caminho no repositório) |
+| `conteudo_html` | Texto formatado em HTML, gerado pelo editor |
+
+### Como publicar uma notícia
+
+1. Abra `noticias-editor.html` (no site publicado ou em um servidor local).
+2. Clique em **+ Nova notícia**, preencha os campos e escreva o texto com a barra de formatação: estilos de título, fonte, tamanho, negrito, itálico, sublinhado, tachado, cores, marca-texto, alinhamento, listas, recuo, links, imagens, vídeos do YouTube/Vimeo, tabelas, linha separadora, limpar formatação e edição direta do HTML.
+3. Clique em **Salvar notícia**. Ela fica guardada neste navegador.
+4. Clique em **Baixar noticias.csv** e envie esse arquivo ao repositório, substituindo o anterior (GitHub: *Add file → Upload files*).
+5. O catálogo passa a mostrar a notícia na próxima atualização da página.
+
+Observações:
+- O editor carrega o `noticias.csv` que está ao lado dele. Para continuar de outro computador, use **Carregar um CSV…**.
+- Imagens enviadas pelo editor são embutidas no CSV e deixam o arquivo grande. Prefira colocar a imagem no repositório (ex.: `noticias/foto.jpg`) e usar o caminho.
+- O HTML é limpo ao salvar e de novo ao exibir: scripts, eventos (`onclick`...), links `javascript:` e vídeos que não sejam do YouTube/Vimeo são removidos.
+- Quem tiver acesso ao endereço do editor consegue abrir a página, mas só quem enviar o CSV ao repositório consegue publicar.
+- Para ler as notícias de outro endereço, troque `NEWS_URL` no `index.html` ou use `?news=ENDERECO`.
+
+## Tema de Natal
+
+O `index.html` tem neve animada, luzinhas no cabeçalho e um botão **❄ Neve** no canto da tela para ligar e desligar (a escolha fica salva no navegador). Quem usa a configuração "reduzir movimento" do sistema começa com a neve desligada. A neve também se acumula em algumas superfícies: sobre o painel de filtros, o banner, as abas, o botão da neve e alguns cards (de revistas e de notícias). Ela vai crescendo devagar, em cerca de um a dois minutos, e some junto com a neve quando você desliga o botão. A altura final e o tempo de cada uma estão nas variáveis `--h` e `--t` do bloco "NATAL: neve acumulada" do CSS, e os cards afetados são escolhidos por `:nth-child` nesse mesmo bloco. Para remover o tema depois das festas, apague no `index.html` o bloco de CSS e o bloco de script marcados com "Tema de Natal"/"NATAL", o `<canvas id="snow">` e a `<div class="lights">`.
+
 ## Observações
 
 - Os números ao lado de cada revista e categoria no menu de filtros se atualizam conforme os filtros marcados: cada um mostra quantas revistas apareceriam ao marcar aquela opção, respeitando país, década, busca e o outro grupo de caixas. Opções com 0 ficam esmaecidas.

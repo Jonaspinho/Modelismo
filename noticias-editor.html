@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#143424">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Editor de notícias — O Porão</title>
+<link rel="icon" type="image/png" href="Icon.png">
+<link rel="apple-touch-icon" href="Icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  --bg:#d2c8af; --panel:#e3dac5; --ink:#143424; --muted:#4b5b45; --line:#b4a88c; --accent:#e84028; --accent-ink:#fff;
+  --verde:#143424; --on-verde:#f1ead8; --paper:#f6f1e4;
+  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"Instrument Sans","Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);padding-bottom:env(safe-area-inset-bottom,0px)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--verde);color:var(--on-verde);border-bottom:12px solid var(--accent);padding:calc(18px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) 18px;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.top h1{font:800 clamp(1.6rem,4vw,2.4rem)/1.05 var(--head);margin:0}
+.top p{margin:6px 0 0;color:#bfc7b5;max-width:62ch}
+button,.btn{font:600 .9rem var(--body);cursor:pointer;border-radius:8px;padding:8px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.danger{color:#9b1c0c}
+.top .btn{background:transparent;color:var(--on-verde);border-color:rgba(241,234,216,.5)}
+#notice{margin:14px clamp(16px,4vw,40px) 0;padding:10px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--line);display:none;gap:10px;align-items:center;flex-wrap:wrap}
+#notice.show{display:flex}
+#notice.err{border-color:var(--accent);background:#f3d3c9}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:22px;padding:18px clamp(16px,4vw,40px) 48px;align-items:start}
+.list{background:var(--verde);color:var(--on-verde);border-radius:14px;padding:16px}
+.list h2{font:700 1.05rem var(--head);margin:0 0 10px}
+.list input[type=search]{width:100%;margin:10px 0}
+#items{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(241,234,216,.4) transparent}
+#items li button{width:100%;text-align:left;background:transparent;color:var(--on-verde);border:1px solid transparent;border-radius:8px;padding:8px 10px;margin-bottom:4px;font-weight:500}
+#items li button:hover{border-color:rgba(241,234,216,.4)}
+#items li button[aria-current]{background:rgba(241,234,216,.14);border-color:var(--on-verde)}
+#items small{display:block;color:#bfc7b5;font-size:.78rem}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:0 8px;font-size:.7rem;margin-left:6px;vertical-align:middle}
+.csvtools{display:grid;gap:8px;border-top:1px solid rgba(241,234,216,.25);padding-top:14px}
+.csvtools label.btn{text-align:center}
+#csvinfo{font-size:.82rem;color:#bfc7b5;margin:4px 0 0}
+.edit{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,24px);min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid2 .full{grid-column:1/-1}
+label.f{display:grid;gap:4px;font:600 .88rem var(--body)}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=url],input[type=search],input[type=number],input[type=datetime-local],select,textarea{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-weight:400}
+textarea{resize:vertical}
+.cover{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cover input{flex:1;min-width:200px}
+#coverPrev{width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--paper);display:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:8px;margin-top:18px;position:sticky;top:0;z-index:5}
+.toolbar .grp{display:flex;gap:4px;align-items:center;padding-right:8px;margin-right:2px;border-right:1px solid var(--line)}
+.toolbar .grp:last-child{border-right:0}
+.toolbar button{min-width:34px;padding:6px 8px}
+.toolbar select{width:auto;padding:6px 8px}
+.toolbar input[type=color]{width:34px;height:32px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer}
+.toolbar button[aria-pressed=true]{background:var(--verde);color:var(--on-verde)}
+#ed{background:var(--paper);border:1px solid var(--line);border-radius:0 0 10px 10px;min-height:380px;max-width:none;margin:0;padding:18px 20px 30px;outline:none}
+#ed:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+#src{display:none;min-height:380px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;border-radius:0 0 10px 10px}
+.status{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.82rem;margin-top:6px;flex-wrap:wrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:0;max-width:min(92vw,560px);width:100%}
+dialog::backdrop{background:rgba(20,52,36,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{font:700 1.2rem var(--head);margin:0}
+dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;padding:0}
+#prev{max-width:min(94vw,860px);max-height:90vh}
+#prevBody{overflow:auto;max-height:calc(90vh - 70px);background:var(--panel)}
+#prev .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sr{position:absolute;left:-9999px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}#items{max-height:30vh}}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.article{max-width:760px;margin:0 auto;padding:24px clamp(16px,4vw,28px) 48px;font-size:1.05rem;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+.article h1,.article h2,.article h3,.article h4{font-family:var(--head);line-height:1.15;margin:1.4em 0 .5em;letter-spacing:-.01em}
+.article h1{font-size:2rem}.article h2{font-size:1.6rem}.article h3{font-size:1.3rem}.article h4{font-size:1.1rem}
+.article p{margin:0 0 1em}
+.article img{max-width:100%;height:auto;border-radius:8px}
+.article blockquote{border-left:4px solid var(--accent);margin:1.2em 0;padding:.3em 1em;background:var(--bg)}
+.article table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+.article td,.article th{border:1px solid var(--line);padding:6px 10px;min-width:60px}
+.article th{background:var(--bg)}
+.article pre{background:var(--verde);color:var(--on-verde);padding:12px 14px;border-radius:8px;overflow:auto}
+.article code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.article iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
+.article a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+.article hr{border:0;border-top:2px solid var(--line);margin:1.6em 0}
+.article mark{background:#f3d36b;padding:0 .15em}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Editor de notícias</h1>
+    <p>Crie e edite notícias com formatação completa e salve tudo no arquivo <code>noticias.csv</code>, que o catálogo lê.</p>
+  </div>
+  <a class="btn" href="index.html#noticias">← Ver notícias no catálogo</a>
+</header>
+<div id="notice" role="status"></div>
+
+<div class="wrap">
+  <aside class="list" aria-label="Notícias">
+    <h2>Notícias</h2>
+    <button class="primary" id="newBtn" type="button">+ Nova notícia</button>
+    <input type="search" id="lq" placeholder="Buscar na lista" aria-label="Buscar na lista">
+    <ul id="items"></ul>
+    <div class="csvtools">
+      <button class="primary" id="dl" type="button">Baixar noticias.csv</button>
+      <button id="cp" type="button">Copiar CSV</button>
+      <label class="btn" for="up">Carregar um CSV…</label>
+      <input type="file" id="up" accept=".csv,text/csv" hidden>
+      <button id="reload" type="button">Recarregar do arquivo do site</button>
+      <p id="csvinfo"></p>
+    </div>
+  </aside>
+
+  <main class="edit">
+    <form id="form" autocomplete="off">
+      <div class="grid2">
+        <label class="f full">Título *<input type="text" id="f_titulo" required maxlength="160"></label>
+        <label class="f full">Resumo <small>aparece no card da lista; se ficar vazio, é gerado do texto</small>
+          <textarea id="f_resumo" rows="2" maxlength="300"></textarea></label>
+        <label class="f">Categorias <small>separe com ponto e vírgula (;)</small>
+          <input type="text" id="f_cat" list="catlist" placeholder="Eventos; Lançamentos"></label>
+        <datalist id="catlist"></datalist>
+        <label class="f">Autor<input type="text" id="f_autor"></label>
+        <label class="f">Data e hora de publicação <small>no futuro = agendada</small><input type="datetime-local" id="f_data"></label>
+        <label class="f">Status
+          <select id="f_status"><option value="publicado">Publicado</option><option value="rascunho">Rascunho (não aparece no site)</option></select></label>
+        <div class="f full">Imagem de capa
+          <div class="cover">
+            <input type="text" id="f_img" placeholder="https://… ou noticias/foto.jpg (arquivo no repositório)" aria-label="Endereço da imagem de capa">
+            <button type="button" id="coverUp">Enviar imagem…</button>
+            <input type="file" id="coverFile" accept="image/*" hidden>
+            <img id="coverPrev" alt="Prévia da capa">
+          </div>
+          <small>Prefira hospedar a imagem no repositório e colocar o caminho. Imagens enviadas aqui são embutidas no CSV e deixam o arquivo grande.</small>
+        </div>
+      </div>
+
+      <div class="toolbar" id="tb" role="toolbar" aria-label="Formatação do texto">
+        <div class="grp">
+          <button type="button" data-cmd="undo" title="Desfazer">↶</button>
+          <button type="button" data-cmd="redo" title="Refazer">↷</button>
+        </div>
+        <div class="grp">
+          <select id="s_block" aria-label="Estilo do parágrafo">
+            <option value="p">Parágrafo</option><option value="h1">Título 1</option><option value="h2">Título 2</option>
+            <option value="h3">Título 3</option><option value="h4">Título 4</option>
+            <option value="blockquote">Citação</option><option value="pre">Código</option>
+          </select>
+          <select id="s_font" aria-label="Fonte">
+            <option value="">Fonte</option><option value="Instrument Sans, Segoe UI, sans-serif">Sem serifa</option>
+            <option value="Georgia, serif">Serifada</option><option value="ui-monospace, Menlo, Consolas, monospace">Monoespaçada</option>
+          </select>
+          <select id="s_size" aria-label="Tamanho da letra">
+            <option value="">Tamanho</option><option value="1">Muito pequeno</option><option value="2">Pequeno</option>
+            <option value="3">Normal</option><option value="4">Médio</option><option value="5">Grande</option>
+            <option value="6">Muito grande</option><option value="7">Enorme</option>
+          </select>
+        </div>
+        <div class="grp">
+          <button type="button" data-cmd="bold" title="Negrito (Ctrl+B)"><b>B</b></button>
+          <button type="button" data-cmd="italic" title="Itálico (Ctrl+I)"><i>I</i></button>
+          <button type="button" data-cmd="underline" title="Sublinhado (Ctrl+U)"><u>U</u></button>
+          <button type="button" data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
+          <button type="button" data-cmd="superscript" title="Sobrescrito">x²</button>
+          <button type="button" data-cmd="subscript" title="Subscrito">x₂</button>
+        </div>
+        <div class="grp">
+          <label class="sr" for="c_fore">Cor do texto</label><input type="color" id="c_fore" value="#143424" title="Cor do texto">
+          <label class="sr" for="c_back">Cor de destaque</label><input type="color" id="c_back" value="#f3d36b" title="Cor de destaque (marca-texto)">
+        </div>
+        <div class="grp">
+          <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">⯇</button>
+          <button type="button" data-cmd="justifyCenter" title="Centralizar">≡</button>
+          <button type="button" data-cmd="justifyRight" title="Alinhar à direita">⯈</button>
+          <button type="button" data-cmd="justifyFull" title="Justificar">☰</button>
+        </div>
+        <div class="grp">
+          <button type="button" data-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button>
+          <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+          <button type="button" data-cmd="outdent" title="Diminuir recuo">⇤</button>
+          <button type="button" data-cmd="indent" title="Aumentar recuo">⇥</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="b_link" title="Inserir link">Link</button>
+          <button type="button" data-cmd="unlink" title="Remover link">Sem link</button>
+          <button type="button" id="b_img" title="Inserir imagem">Imagem</button>
+          <button type="button" id="b_video" title="Inserir vídeo do YouTube ou Vimeo">Vídeo</button>
+          <button type="button" id="b_table" title="Inserir tabela">Tabela</button>
+          <button type="button" data-cmd="insertHorizontalRule" title="Linha separadora">―</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="b_clear" title="Limpar formatação">Limpar</button>
+          <button type="button" id="b_src" aria-pressed="false" title="Editar o HTML">&lt;/&gt; HTML</button>
+        </div>
+      </div>
+      <div id="ed" class="article" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da notícia" spellcheck="true"></div>
+      <textarea id="src" aria-label="HTML da notícia" spellcheck="false"></textarea>
+      <div class="status"><span id="wc"></span><span id="dirty"></span></div>
+
+      <div class="actions">
+        <button type="submit" class="primary">Salvar notícia</button>
+        <button type="button" id="prevBtn">Pré-visualizar</button>
+        <button type="button" id="delBtn" class="danger">Excluir</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgTitle"></h2>
+    <div class="flds" style="display:grid;gap:10px"></div>
+    <menu><button value="cancel" formnovalidate>Cancelar</button><button value="ok" class="primary">Inserir</button></menu>
+  </form>
+</dialog>
+<dialog id="prev" aria-label="Pré-visualização">
+  <div class="bar"><strong>Pré-visualização</strong><button type="button" id="prevClose">Fechar</button></div>
+  <div id="prevBody"></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function parseCSV(text){
+  const rows=[];let row=[],cur="",inQ=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else inQ=false }
+      else cur+=c;
+    }else if(c==='"') inQ=true;
+    else if(c===","){row.push(cur);cur=""}
+    else if(c==="\n"||c==="\r"){
+      if(c==="\r"&&text[i+1]==="\n")i++;
+      row.push(cur);cur="";
+      if(row.some(v=>v.trim()!==""))rows.push(row);
+      row=[];
+    }else cur+=c;
+  }
+  row.push(cur);
+  if(row.some(v=>v.trim()!==""))rows.push(row);
+  return rows;
+}
+function parseDate(v){
+  v=(v||"").trim();if(!v)return "";
+  const p=n=>String(n).padStart(2,"0");
+  let m=v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if(m)return `${m[1]}-${p(m[2])}-${p(m[3])}`;
+  m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+  if(m)return `${m[3]}-${p(m[2])}-${p(m[1])}`;
+  const t=new Date(v);
+  return isNaN(t)?"":`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`;
+}
+/* Chave de ordenação com hora: AAAA-MM-DDTHH:MM:SS (sem hora informada = 00:00:00). */
+function parseKey(v){
+  const d=parseDate(v);if(!d)return "";
+  const m=String(v).match(/[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  const p=n=>String(n).padStart(2,"0");
+  return m?`${d}T${p(m[1])}:${m[2]}:${p(m[3]||0)}`:`${d}T00:00:00`;
+}
+
+/* ---------- Limpeza de HTML (lista de permissões) ---------- */
+const OK_TAGS=new Set("p br strong b em i u s strike del sub sup h1 h2 h3 h4 ul ol li blockquote a img table thead tbody tfoot tr th td hr pre code span div figure figcaption iframe mark".split(" "));
+const DROP_TAGS=new Set("script style object embed link meta form input button textarea select svg math base title noscript template frame frameset".split(" "));
+const ATTRS={a:["href","title"],img:["src","alt","title","width","height"],iframe:["src","width","height","title"],td:["colspan","rowspan"],th:["colspan","rowspan","scope"]};
+const STYLE_OK=new Set("color background-color font-size font-family font-weight font-style text-decoration text-align margin-left line-height width height".split(" "));
+function cleanStyle(v){
+  return String(v).split(";").map(d=>{
+    const i=d.indexOf(":");if(i<0)return "";
+    const p=d.slice(0,i).trim().toLowerCase(),val=d.slice(i+1).trim();
+    return STYLE_OK.has(p)&&/^[\w\s#%.,()\-'"]+$/.test(val)&&!/url\(|expression|javascript/i.test(val)?`${p}:${val}`:"";
+  }).filter(d=>d&&d!=="font-size:1.05rem").join(";");
+}
+function safeHref(u){u=String(u||"").trim();return /^(https?:|mailto:|tel:|#)/i.test(u)||!/:/.test(u)?u:""}
+function safeImgSrc(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)||/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)||(u&&!/:/.test(u))?u:""}
+function okEmbed(u){return /^https:\/\/(www\.youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/)[\w-]+/i.test(u||"")}
+function sanitizeHtml(html){
+  const doc=new DOMParser().parseFromString("<body>"+String(html||""),"text/html");
+  const clean=node=>{
+    for(const c of [...node.childNodes]){
+      if(c.nodeType===3)continue;
+      if(c.nodeType!==1){c.remove();continue}
+      const t=c.tagName.toLowerCase();
+      if(DROP_TAGS.has(t)){c.remove();continue}
+      if(!OK_TAGS.has(t)){clean(c);c.replaceWith(...c.childNodes);continue}
+      for(const a of [...c.attributes]){
+        const n=a.name.toLowerCase();
+        if(n==="style"){const s=cleanStyle(a.value);s?c.setAttribute("style",s):c.removeAttribute("style");continue}
+        if(!(ATTRS[t]||[]).includes(n)){c.removeAttribute(a.name);continue}
+        if(n==="href"){const u=safeHref(a.value);u?c.setAttribute("href",u):c.removeAttribute("href")}
+        if(n==="src"&&t==="img"){const u=safeImgSrc(a.value);u?c.setAttribute("src",u):c.removeAttribute("src")}
+      }
+      if(t==="span"&&!c.attributes.length){clean(c);c.replaceWith(...c.childNodes);continue}
+      if(t==="img"){if(!c.getAttribute("src")){c.remove();continue}c.setAttribute("loading","lazy")}
+      if(t==="iframe"){
+        if(!okEmbed(c.getAttribute("src"))){c.remove();continue}
+        c.setAttribute("loading","lazy");c.setAttribute("allowfullscreen","");
+        c.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+        c.setAttribute("title",c.getAttribute("title")||"Vídeo");
+        c.removeAttribute("width");c.removeAttribute("height");
+      }
+      if(t==="a"&&/^https?:/i.test(c.getAttribute("href")||"")){c.setAttribute("target","_blank");c.setAttribute("rel","noopener noreferrer")}
+      clean(c);
+    }
+  };
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
+
+
+/* ---------- Dados ---------- */
+const LS="porao_noticias_v1";
+const COLS=["id","titulo","resumo","categoria","autor","data_publicacao","status","imagem_url","conteudo_html"];
+let items=[],curId=null,dirty=false,unsent=false,sourceMode=false,saved=null;
+const csvCell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+const toCSV=()=>"\uFEFF"+[COLS.join(","),...items.map(n=>COLS.map(c=>csvCell(n[c])).join(","))].join("\n")+"\n";
+function parseItems(text){
+  const rows=parseCSV(text);if(rows.length<2)return [];
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  return rows.slice(1).map(r=>{
+    const o={};head.forEach((h,i)=>o[h]=r[i]||"");
+    const k=parseKey(o.data_publicacao);
+    return{id:(o.id||"").trim()||slug(o.titulo||""),titulo:(o.titulo||"").trim(),resumo:o.resumo||"",categoria:o.categoria||"",
+      autor:o.autor||"",data_publicacao:k?k.replace("T"," "):"",status:(o.status||"publicado").trim().toLowerCase()==="rascunho"?"rascunho":"publicado",
+      imagem_url:o.imagem_url||"",conteudo_html:o.conteudo_html||""};
+  }).filter(n=>n.titulo);
+}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(items))}catch{}}
+function note(msg,err,actions){
+  const n=$("notice");n.className="show"+(err?" err":"");n.innerHTML="<span>"+esc(msg)+"</span>";
+  (actions||[]).forEach(([t,fn])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=fn;n.appendChild(b)});
+}
+const nowLocal=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const fmtD=s=>s?s.slice(0,10).split("-").reverse().join("/"):"sem data";
+
+/* ---------- Lista ---------- */
+function renderList(){
+  const q=$("lq").value.trim().toLowerCase();
+  const arr=items.filter(n=>!q||(n.titulo+" "+n.categoria).toLowerCase().includes(q)).sort((a,b)=>b.data_publicacao.localeCompare(a.data_publicacao));
+  $("items").innerHTML=arr.map(n=>`<li><button type="button" data-id="${esc(n.id)}"${n.id===curId?' aria-current="true"':""}>${esc(n.titulo)}${n.status==="rascunho"?'<span class="tag">rascunho</span>':""}<small>${fmtD(n.data_publicacao)}${n.categoria?" · "+esc(n.categoria):""}</small></button></li>`).join("")||'<li style="padding:8px;color:#bfc7b5">Nenhuma notícia.</li>';
+  const cats=[...new Set(items.flatMap(n=>n.categoria.split(";").map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  $("catlist").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+  const kb=Math.round(new Blob([toCSV()]).size/1024);
+  $("csvinfo").textContent=`${items.length} notícia(s) · ${kb} KB${unsent?" · alterações ainda não baixadas":""}${kb>800?" · arquivo grande: evite imagens embutidas":""}`;
+}
+$("items").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b&&confirmLeave())load(b.dataset.id)});
+$("lq").addEventListener("input",renderList);
+
+/* ---------- Formulário ---------- */
+function setHtml(h){$("ed").innerHTML=h||"<p><br></p>";if(sourceMode)$("src").value=$("ed").innerHTML}
+function load(id){
+  const n=items.find(x=>x.id===id);if(!n)return;
+  curId=id;
+  $("f_titulo").value=n.titulo;$("f_resumo").value=n.resumo;$("f_cat").value=n.categoria;$("f_autor").value=n.autor;
+  $("f_data").value=n.data_publicacao?n.data_publicacao.slice(0,16).replace(" ","T"):"";
+  $("f_status").value=n.status;$("f_img").value=n.imagem_url;coverPrev();
+  setHtml(sanitizeHtml(n.conteudo_html));setDirty(false);renderList();
+}
+function blank(){
+  curId=null;$("form").reset();$("f_data").value=nowLocal();$("f_status").value="publicado";
+  $("f_img").value="";coverPrev();setHtml("");setDirty(false);renderList();$("f_titulo").focus();
+}
+function setDirty(v){dirty=v;$("dirty").textContent=v?"Alterações não salvas":"";}
+function confirmLeave(){return !dirty||confirm("Há alterações não salvas nesta notícia. Descartar?")}
+$("newBtn").addEventListener("click",()=>{if(confirmLeave())blank()});
+$("form").addEventListener("input",()=>setDirty(true));
+$("f_img").addEventListener("input",coverPrev);
+function coverPrev(){const u=safeImgSrc($("f_img").value),i=$("coverPrev");if(u){i.src=u;i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}}
+function plainText(html){const d=document.createElement("div");d.innerHTML=html;return d.textContent.replace(/\s+/g," ").trim()}
+function uniqueId(base){let id=base||"noticia",k=2;while(items.some(n=>n.id===id&&n.id!==curId))id=`${base}-${k++}`;return id}
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(sourceMode)toVisual();
+  const titulo=$("f_titulo").value.trim();
+  if(!titulo){note("Informe o título da notícia.",true);return}
+  const html=sanitizeHtml($("ed").innerHTML);
+  const data=($("f_data").value||nowLocal())+":00";
+  const rec={
+    id:curId||uniqueId(slug(titulo)+"-"+data.slice(0,10).replace(/-/g,"")),
+    titulo,resumo:$("f_resumo").value.trim()||plainText(html).slice(0,160),
+    categoria:$("f_cat").value.split(";").map(s=>s.trim()).filter(Boolean).join("; "),
+    autor:$("f_autor").value.trim(),data_publicacao:data.replace("T"," "),status:$("f_status").value,
+    imagem_url:$("f_img").value.trim(),conteudo_html:html
+  };
+  const i=items.findIndex(n=>n.id===rec.id);
+  i<0?items.push(rec):items[i]=rec;
+  curId=rec.id;persist();unsent=true;setDirty(false);renderList();
+  note("Notícia salva neste navegador. Baixe o noticias.csv e envie ao repositório para publicar.",false,[["Baixar noticias.csv",download]]);
+});
+$("delBtn").addEventListener("click",()=>{
+  if(!curId){note("Selecione uma notícia da lista para excluir.",true);return}
+  if(!confirm("Excluir esta notícia?"))return;
+  items=items.filter(n=>n.id!==curId);persist();unsent=true;blank();note("Notícia excluída.");
+});
+
+/* ---------- CSV: baixar, copiar, carregar ---------- */
+function download(){
+  const url=URL.createObjectURL(new Blob([toCSV()],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="noticias.csv";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);unsent=false;renderList();
+  note("noticias.csv baixado. Substitua o arquivo do repositório por ele (GitHub: Add file → Upload files) para publicar.");
+}
+$("dl").addEventListener("click",download);
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(toCSV().replace(/^\uFEFF/,""));note("CSV copiado.")}catch{note("Não foi possível copiar. Use “Baixar noticias.csv”.",true)}});
+$("up").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(items.length&&!confirm("Substituir as notícias atuais pelas do arquivo escolhido?"))return;
+  const r=new FileReader();
+  r.onload=()=>{items=parseItems(String(r.result));persist();unsent=false;blank();note(`${items.length} notícia(s) carregada(s) de ${f.name}.`)};
+  r.readAsText(f,"utf-8");
+});
+async function fromSite(){
+  try{const r=await fetch("noticias.csv",{cache:"no-cache"});if(!r.ok)throw 0;items=parseItems(await r.text());note(`${items.length} notícia(s) lidas de noticias.csv.`)}
+  catch{items=[];note("Não encontrei noticias.csv ao lado desta página (ou ela foi aberta sem servidor). Você pode começar do zero ou carregar um CSV.",false)}
+  persist();unsent=false;blank();
+}
+$("reload").addEventListener("click",()=>{if(confirm("Descartar a cópia deste navegador e recarregar o noticias.csv do site?"))fromSite()});
+
+/* ---------- Editor de texto ---------- */
+const ed=$("ed");
+document.addEventListener("selectionchange",()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))saved=s.getRangeAt(0).cloneRange()});
+function restore(){ed.focus();if(saved){const s=getSelection();s.removeAllRanges();s.addRange(saved)}}
+function exec(cmd,val){if(sourceMode)return;restore();document.execCommand("styleWithCSS",false,true);document.execCommand(cmd,false,val??null);setDirty(true);updateWc();syncState()}
+$("tb").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("tb").addEventListener("click",e=>{const b=e.target.closest("button[data-cmd]");if(b)exec(b.dataset.cmd)});
+$("s_block").addEventListener("change",e=>exec("formatBlock","<"+e.target.value+">"));
+$("s_font").addEventListener("change",e=>{if(e.target.value)exec("fontName",e.target.value);e.target.value=""});
+$("s_size").addEventListener("change",e=>{if(e.target.value)exec("fontSize",e.target.value);e.target.value=""});
+$("c_fore").addEventListener("input",e=>exec("foreColor",e.target.value));
+$("c_back").addEventListener("input",e=>exec("hiliteColor",e.target.value));
+$("b_clear").addEventListener("click",()=>{exec("removeFormat");exec("formatBlock","<p>")});
+ed.addEventListener("input",()=>{setDirty(true);updateWc()});
+ed.addEventListener("keyup",syncState);ed.addEventListener("mouseup",syncState);
+function syncState(){
+  const q=c=>{try{return document.queryCommandState(c)}catch{return false}};
+  document.querySelectorAll("#tb button[data-cmd]").forEach(b=>{if(["bold","italic","underline","strikeThrough","superscript","subscript","insertUnorderedList","insertOrderedList"].includes(b.dataset.cmd))b.setAttribute("aria-pressed",q(b.dataset.cmd))});
+  let b="p";try{b=(document.queryCommandValue("formatBlock")||"p").toLowerCase().replace(/[<>]/g,"")}catch{}
+  $("s_block").value=["p","h1","h2","h3","h4","blockquote","pre"].includes(b)?b:"p";
+}
+function updateWc(){const t=ed.innerText.trim();$("wc").textContent=`${t?t.split(/\s+/).length:0} palavras · ${t.length} caracteres`}
+ed.addEventListener("paste",e=>{
+  e.preventDefault();
+  const h=e.clipboardData.getData("text/html"),t=e.clipboardData.getData("text/plain");
+  document.execCommand(h?"insertHTML":"insertText",false,h?sanitizeHtml(h):t);setDirty(true);updateWc();
+});
+function toVisual(){setHtml(sanitizeHtml($("src").value));$("src").style.display="none";ed.style.display="";sourceMode=false;$("b_src").setAttribute("aria-pressed","false")}
+$("b_src").addEventListener("click",()=>{
+  if(sourceMode){toVisual();return}
+  $("src").value=ed.innerHTML.replace(/<\/(p|h[1-4]|ul|ol|li|blockquote|table|tr|pre)>/g,"</$1>\n");
+  ed.style.display="none";$("src").style.display="block";sourceMode=true;$("b_src").setAttribute("aria-pressed","true");
+});
+$("src").addEventListener("input",()=>setDirty(true));
+
+/* Janela de perguntas (link, imagem, vídeo, tabela) */
+function ask(title,fields){
+  return new Promise(res=>{
+    const d=$("dlg"),f=$("dlgForm");$("dlgTitle").textContent=title;
+    f.querySelector(".flds").innerHTML=fields.map(x=>{
+      if(x.type==="select")return `<label class="f">${x.label}<select name="${x.name}">${x.options.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label>`;
+      return `<label class="f">${x.label}<input name="${x.name}" type="${x.type||"text"}" ${x.req?"required":""} ${x.accept?`accept="${x.accept}"`:""} ${x.min?`min="${x.min}" max="${x.max}"`:""} value="${esc(x.value??"")}" placeholder="${esc(x.ph||"")}"></label>`}).join("");
+    d.returnValue="";
+    const done=()=>{d.removeEventListener("close",done);
+      if(d.returnValue!=="ok")return res(null);
+      const o={};fields.forEach(x=>{const el=f.elements[x.name];o[x.name]=x.type==="file"?el.files[0]:el.value});res(o)};
+    d.addEventListener("close",done);d.showModal();
+    const first=f.querySelector("input,select");if(first)first.focus();
+  });
+}
+function fileToDataUrl(file,max){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();
+      im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement("canvas");
+        c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",.82))};
+      im.onerror=rej;im.src=fr.result};
+    fr.onerror=rej;fr.readAsDataURL(file);
+  });
+}
+function insertHtml(h){restore();document.execCommand("insertHTML",false,h);setDirty(true);updateWc()}
+$("b_link").addEventListener("click",async()=>{
+  if(sourceMode)return;const sel=saved&&!saved.collapsed;
+  const r=await ask("Inserir link",[{name:"url",label:"Endereço (https://…)",type:"url",req:true,ph:"https://"},...(sel?[]:[{name:"text",label:"Texto do link"}])]);
+  if(!r)return;
+  const u=safeHref(r.url);if(!u){note("Endereço de link inválido.",true);return}
+  if(sel){restore();document.execCommand("createLink",false,u)}else insertHtml(`<a href="${esc(u)}">${esc(r.text||u)}</a>&nbsp;`);
+  setDirty(true);
+});
+$("b_img").addEventListener("click",async()=>{
+  if(sourceMode)return;
+  const r=await ask("Inserir imagem",[
+    {name:"url",label:"Endereço da imagem (https://… ou caminho no repositório)"},
+    {name:"file",label:"…ou enviar um arquivo (será embutido no CSV)",type:"file",accept:"image/*"},
+    {name:"alt",label:"Descrição da imagem (acessibilidade)"},
+    {name:"w",label:"Largura",type:"select",options:[["100%","Largura total"],["75%","75%"],["50%","50%"],["25%","25%"]]}]);
+  if(!r)return;
+  let src=r.url.trim();
+  try{if(r.file)src=await fileToDataUrl(r.file,1200)}catch{note("Não foi possível ler a imagem.",true);return}
+  src=safeImgSrc(src);if(!src){note("Informe o endereço ou escolha um arquivo de imagem.",true);return}
+  insertHtml(`<img src="${esc(src)}" alt="${esc(r.alt)}" style="width:${r.w}"><p><br></p>`);
+});
+function embedUrl(u){
+  let m=u.match(/(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([\w-]{6,})/i);
+  if(m)return "https://www.youtube-nocookie.com/embed/"+m[1];
+  m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/i);return m?"https://player.vimeo.com/video/"+m[1]:"";
+}
+$("b_video").addEventListener("click",async()=>{
+  if(sourceMode)return;
+  const r=await ask("Inserir vídeo",[{name:"url",label:"Link do vídeo (YouTube ou Vimeo)",type:"url",req:true}]);
+  if(!r)return;const e=embedUrl(r.url);
+  if(!e){note("Use um link do YouTube ou do Vimeo.",true);return}
+  insertHtml(`<iframe src="${e}" title="Vídeo"></iframe><p><br></p>`);
+});
+$("b_table").addEventListener("click",async()=>{
+  if(sourceMode)return;
+  const r=await ask("Inserir tabela",[{name:"r",label:"Linhas",type:"number",value:3,min:1,max:30},{name:"c",label:"Colunas",type:"number",value:3,min:1,max:8}]);
+  if(!r)return;const R=+r.r||3,C=+r.c||3;
+  const row=(t)=>"<tr>"+Array.from({length:C},()=>`<${t}>&nbsp;</${t}>`).join("")+"</tr>";
+  insertHtml(`<table><thead>${row("th")}</thead><tbody>${Array.from({length:R-1},()=>row("td")).join("")}</tbody></table><p><br></p>`);
+});
+
+/* Imagem de capa enviada do computador */
+$("coverUp").addEventListener("click",()=>$("coverFile").click());
+$("coverFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{$("f_img").value=await fileToDataUrl(f,1000);coverPrev();setDirty(true);note("Imagem embutida no CSV. Para um arquivo menor, hospede-a no repositório e use o caminho.")}
+  catch{note("Não foi possível ler a imagem.",true)}
+});
+
+/* Pré-visualização */
+$("prevBtn").addEventListener("click",()=>{
+  if(sourceMode)toVisual();
+  const img=safeImgSrc($("f_img").value);
+  $("prevBody").innerHTML=`<article class="article">${img?`<img src="${esc(img)}" alt="">`:""}<h1>${esc($("f_titulo").value||"Sem título")}</h1>${sanitizeHtml(ed.innerHTML)}</article>`;
+  $("prev").showModal();
+});
+$("prevClose").addEventListener("click",()=>$("prev").close());
+addEventListener("beforeunload",e=>{if(dirty||unsent){e.preventDefault();e.returnValue=""}});
+
+/* ---------- Início ---------- */
+(function init(){
+  let local=null;try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch{}
+  if(Array.isArray(local)&&local.length){
+    items=local;unsent=true;blank();
+    note("Cópia de trabalho deste navegador carregada (pode ter alterações ainda não publicadas).",false,[["Descartar e recarregar do site",()=>{if(confirm("Descartar a cópia deste navegador?"))fromSite()}]]);
+  }else fromSite();
+})();
+</script>
+</body>
+</html>
