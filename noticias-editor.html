@@ -74,6 +74,7 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
 #prev{max-width:min(94vw,860px);max-height:90vh}
 #prevBody{overflow:auto;max-height:calc(90vh - 70px);background:var(--panel)}
 #prev .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.inl{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
 .sr{position:absolute;left:-9999px}
 @media (max-width:900px){.wrap{grid-template-columns:1fr}#items{max-height:30vh}}
 @media (max-width:560px){.grid2{grid-template-columns:1fr}}
@@ -210,6 +211,8 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
       <div class="actions">
         <button type="submit" class="primary">Salvar notícia</button>
         <button type="button" id="prevBtn">Pré-visualizar</button>
+        <button type="button" id="cpOne" title="Copia só a linha de CSV da notícia que está no formulário">Copiar CSV desta notícia</button>
+        <label class="inl"><input type="checkbox" id="cpHead"> incluir cabeçalho</label>
         <button type="button" id="delBtn" class="danger">Excluir</button>
       </div>
     </form>
@@ -380,20 +383,39 @@ $("f_img").addEventListener("input",coverPrev);
 function coverPrev(){const u=safeImgSrc($("f_img").value),i=$("coverPrev");if(u){i.src=u;i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}}
 function plainText(html){const d=document.createElement("div");d.innerHTML=html;return d.textContent.replace(/\s+/g," ").trim()}
 function uniqueId(base){let id=base||"noticia",k=2;while(items.some(n=>n.id===id&&n.id!==curId))id=`${base}-${k++}`;return id}
-$("form").addEventListener("submit",e=>{
-  e.preventDefault();
+/* Monta o registro da notícia que está no formulário (sem salvar). */
+function collect(){
   if(sourceMode)toVisual();
   const titulo=$("f_titulo").value.trim();
-  if(!titulo){note("Informe o título da notícia.",true);return}
+  if(!titulo)return null;
   const html=sanitizeHtml($("ed").innerHTML);
   const data=($("f_data").value||nowLocal())+":00";
-  const rec={
+  return{
     id:curId||uniqueId(slug(titulo)+"-"+data.slice(0,10).replace(/-/g,"")),
     titulo,resumo:$("f_resumo").value.trim()||plainText(html).slice(0,160),
     categoria:$("f_cat").value.split(";").map(s=>s.trim()).filter(Boolean).join("; "),
     autor:$("f_autor").value.trim(),data_publicacao:data.replace("T"," "),status:$("f_status").value,
     imagem_url:$("f_img").value.trim(),conteudo_html:html
   };
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch{}
+  const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch{}ta.remove();return ok;
+}
+$("cpOne").addEventListener("click",async()=>{
+  const rec=collect();
+  if(!rec){note("Informe o título da notícia antes de copiar.",true);return}
+  const row=COLS.map(c=>csvCell(rec[c])).join(",");
+  const withHead=$("cpHead").checked;
+  const ok=await copyText((withHead?COLS.join(",")+"\n":"")+row+"\n");
+  ok?note(withHead?"CSV desta notícia copiado, com o cabeçalho.":"Linha de CSV desta notícia copiada (sem cabeçalho). Cole no fim do noticias.csv.")
+    :note("Não foi possível copiar. Use “Baixar noticias.csv”.",true);
+});
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const rec=collect();
+  if(!rec){note("Informe o título da notícia.",true);return}
   const i=items.findIndex(n=>n.id===rec.id);
   i<0?items.push(rec):items[i]=rec;
   curId=rec.id;persist();unsent=true;setDirty(false);renderList();
@@ -413,7 +435,7 @@ function download(){
   note("noticias.csv baixado. Substitua o arquivo do repositório por ele (GitHub: Add file → Upload files) para publicar.");
 }
 $("dl").addEventListener("click",download);
-$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(toCSV().replace(/^\uFEFF/,""));note("CSV copiado.")}catch{note("Não foi possível copiar. Use “Baixar noticias.csv”.",true)}});
+$("cp").addEventListener("click",async()=>{(await copyText(toCSV().replace(/^\uFEFF/,"")))?note("CSV de todas as notícias copiado."):note("Não foi possível copiar. Use “Baixar noticias.csv”.",true)});
 $("up").addEventListener("change",e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   if(items.length&&!confirm("Substituir as notícias atuais pelas do arquivo escolhido?"))return;

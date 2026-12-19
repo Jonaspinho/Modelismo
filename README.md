@@ -112,6 +112,7 @@ O `index.html` tem duas abas: **Revistas** e **Notícias** (`#revistas` e `#noti
 5. O catálogo passa a mostrar a notícia na próxima atualização da página.
 
 Observações:
+- O botão **Copiar CSV desta notícia** (ao lado de *Salvar notícia*) copia só a linha da notícia que está no formulário, sem precisar salvá-la. Cole essa linha no fim do `noticias.csv`. Marque *incluir cabeçalho* se for criar um arquivo novo.
 - O editor carrega o `noticias.csv` que está ao lado dele. Para continuar de outro computador, use **Carregar um CSV…**.
 - Imagens enviadas pelo editor são embutidas no CSV e deixam o arquivo grande. Prefira colocar a imagem no repositório (ex.: `noticias/foto.jpg`) e usar o caminho.
 - O HTML é limpo ao salvar e de novo ao exibir: scripts, eventos (`onclick`...), links `javascript:` e vídeos que não sejam do YouTube/Vimeo são removidos.
