@@ -74,10 +74,10 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .scroll::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 .banner-wrap{display:flex;justify-content:center;margin:0 0 18px}
 .banner-wrap[hidden]{display:none}
-.banner{position:relative;width:100%;max-width:1546px;aspect-ratio:1546/572;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.banner{position:relative;width:100%;max-width:1402px;aspect-ratio:1402/285;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
 .banner a{position:absolute;inset:0;z-index:1;display:block}
 .banner a:not([href]){display:none}
-.banner iframe{position:absolute;top:0;left:0;width:1546px;height:572px;border:0;transform-origin:0 0;background:#fff}
+.banner iframe{position:absolute;top:0;left:0;width:1402px;height:285px;border:0;transform-origin:0 0;background:#fff}
 .empty{grid-column:1/-1;padding:40px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .reader[hidden]{display:none}
@@ -181,7 +181,7 @@ html.snow-on aside::before,html.snow-on .banner-wrap::before,html.snow-on .tabs 
   background:var(--cap-up) repeat-x left bottom/60px 14px;pointer-events:none;z-index:2;
   filter:drop-shadow(0 1px 1px rgba(20,52,36,.35));animation:pile var(--t,70s) cubic-bezier(.15,.6,.25,1) both}
 html.snow-on aside::before{left:18px;right:18px;--h:14px;--t:80s}
-html.snow-on .banner-wrap::before{left:50%;right:auto;width:min(100%,1546px);transform:translateX(-50%);--h:14px;--t:100s}
+html.snow-on .banner-wrap::before{left:50%;right:auto;width:min(100%,1402px);transform:translateX(-50%);--h:14px;--t:100s}
 html.snow-on .tabs a::before{left:12px;right:12px;--h:8px;--t:50s;background-size:40px 9px}
 html.snow-on .snowbtn::before{left:12px;right:12px;--h:8px;--t:60s;background-size:40px 9px}
 html.snow-on .card:nth-child(3n+1)::after,html.snow-on .card:nth-child(5n+3)::after{
@@ -254,7 +254,7 @@ html.snow-on .card:nth-child(5n+3)::after{--h:8px;--t:60s;background-size:40px 9
   <main>
   <div class="banner-wrap" id="banner" hidden>
     <div class="banner" id="bannerBox" role="complementary" aria-label="Publicidade">
-      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="1546" height="572"></iframe>
+      <iframe id="bannerFrame" title="Banner" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" scrolling="no" width="1402" height="285"></iframe>
       <a id="bannerLink" target="_blank" rel="noopener noreferrer sponsored" aria-label="Abrir anúncio em nova janela"></a>
     </div>
   </div>
@@ -557,7 +557,7 @@ function bannerValid(b){
 }
 function fitBanner(){
   const w=$("bannerBox").clientWidth;
-  $("bannerFrame").style.transform=`scale(${w/1546})`;
+  $("bannerFrame").style.transform=`scale(${w/1402})`;
 }
 function showBanner(){
   const ok=banners.filter(bannerValid);
