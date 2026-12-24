@@ -190,6 +190,16 @@ html.snow-on .card:nth-child(3n+1)::after,html.snow-on .card:nth-child(5n+3)::af
   animation:pile var(--t,90s) cubic-bezier(.15,.6,.25,1) both}
 html.snow-on .card:nth-child(5n+3)::after{--h:8px;--t:60s;background-size:40px 9px}
 @media (prefers-reduced-motion:reduce){html.snow-on aside::before,html.snow-on .banner-wrap::before,html.snow-on .tabs a::before,html.snow-on .snowbtn::before,html.snow-on .card::after{animation:none}}
+/* ---------- Idiomas (tradução automática do Google) ---------- */
+.langs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.langs button{background:transparent;color:var(--on-verde);border:1px solid rgba(241,234,216,.35);border-radius:99px;padding:4px 12px;font:600 .8rem var(--body);cursor:pointer}
+.langs button:hover{border-color:var(--on-verde)}
+.langs button[aria-pressed="true"]{background:var(--on-verde);color:var(--verde);border-color:var(--on-verde)}
+body{top:0!important}
+#google_translate_element,.goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip,iframe.skiptranslate{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+html.translated-rtl body{direction:rtl}
+html.translated-rtl .langs,html.translated-rtl .tabs{direction:ltr}
 </style>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NPSJ6F3L"></script>
 <script>
@@ -204,9 +214,23 @@ html.snow-on .card:nth-child(5n+3)::after{--h:8px;--t:60s;background-size:40px 9
 <canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="lights" aria-hidden="true"></div>
-  <h1>O Porão</h1>
+  <h1 translate="no">O Porão</h1>
   <p id="hdrText">Filtre por categoria, país e década. Clique em uma revista para ler o PDF.</p>
   <nav class="tabs" aria-label="Seções"><a href="#revistas" id="tabMag" aria-current="page">Revistas</a><a href="#noticias" id="tabNews">Notícias</a></nav>
+  <div class="langs" translate="no" role="group" aria-label="Idioma / Language">
+    <button type="button" data-lang="pt" lang="pt-BR" aria-pressed="true">Português</button>
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="es" lang="es">Español</button>
+    <button type="button" data-lang="fr" lang="fr">Français</button>
+    <button type="button" data-lang="de" lang="de">Deutsch</button>
+    <button type="button" data-lang="it" lang="it">Italiano</button>
+    <button type="button" data-lang="zh-CN" lang="zh-CN">中文</button>
+    <button type="button" data-lang="ja" lang="ja">日本語</button>
+    <button type="button" data-lang="ko" lang="ko">한국어</button>
+    <button type="button" data-lang="ru" lang="ru">Русский</button>
+    <button type="button" data-lang="ar" lang="ar">العربية</button>
+    <button type="button" data-lang="hi" lang="hi">हिन्दी</button>
+  </div>
 </header>
 
 <div class="layout">
@@ -384,6 +408,7 @@ function buildFilters(){
   };
   const sort=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,"pt-BR"));
   checks($("series"),"Revista",state.series,sort(films.map(f=>f.series)),n=>films.filter(f=>f.series===n).length);
+  document.querySelectorAll("#series label.chk > span:nth-child(2)").forEach(x=>x.setAttribute("translate","no"));
   checks($("genres"),"Categoria",state.genres,sort(films.flatMap(f=>f.genres)),n=>films.filter(f=>f.genres.includes(n)).length);
   const opt=(sel,items,all)=>{sel.innerHTML=`<option value="">${all}</option>`+items.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("")};
   opt($("country"),[...new Set(films.map(f=>f.country))].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(c=>[c,c]),"Todos");
@@ -445,10 +470,10 @@ const cardHtml=f=>`
       <div class="poster${f.cover?" hascover":""}" style="--c1:${f.c1};--c2:${f.c2}">
         ${f.cover?`<iframe src="${esc(f.cover)}" title="" tabindex="-1" scrolling="no" loading="lazy"></iframe>`:""}
         <span class="score">${esc(f.code)}</span>
-        <div class="t"><b>${esc(f.title)}</b><span>${f.year||"—"}</span></div>
+        <div class="t"><b translate="no">${esc(f.title)}</b><span>${f.year||"—"}</span></div>
       </div>
       <div class="info">
-        <h3>${esc(f.title)}</h3>
+        <h3 translate="no">${esc(f.title)}</h3>
         <p>${esc(f.genres.join(", "))}</p>
         <p>${esc(f.country)} · ${f.year||"—"}</p>
         <p>Publicação: ${fmt(f.pub)}</p>
@@ -820,6 +845,35 @@ renderNews();route();
   btn.addEventListener("click",()=>{on=!on;apply()});
   let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(on)size()},150)});
   apply();
+})();
+
+/* ---------- Idiomas: botões que ligam a tradução do Google (o texto original é em português do Brasil) ---------- */
+/* O script do Google só é carregado quando o visitante escolhe outro idioma. */
+(function(){
+  const LANGS="en,es,fr,de,it,zh-CN,ja,ko,ru,ar,hi";
+  const cookie=()=>(document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([\w-]+)/)||[])[1]||"pt";
+  const cur=cookie();
+  document.querySelectorAll(".langs button").forEach(b=>{
+    b.setAttribute("aria-pressed",String(b.dataset.lang===cur));
+    b.addEventListener("click",()=>{
+      const l=b.dataset.lang;if(l===cookie())return;
+      const host=location.hostname,past="Thu, 01 Jan 1970 00:00:00 GMT";
+      if(l==="pt"){
+        document.cookie=`googtrans=;expires=${past};path=/`;
+        if(host.includes("."))document.cookie=`googtrans=;expires=${past};path=/;domain=${host}`;
+      }else{
+        const v=`googtrans=/pt/${l};max-age=31536000;path=/`;
+        document.cookie=v;if(host.includes("."))document.cookie=v+`;domain=${host}`;
+      }
+      location.reload();
+    });
+  });
+  if(cur!=="pt"){
+    const d=document.createElement("div");d.id="google_translate_element";document.body.appendChild(d);
+    window.googleTranslateElementInit=()=>new google.translate.TranslateElement({pageLanguage:"pt",includedLanguages:LANGS,autoDisplay:false},"google_translate_element");
+    const s=document.createElement("script");s.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";s.async=true;
+    document.head.appendChild(s);
+  }
 })();
 </script>
 </body>

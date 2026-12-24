@@ -87,6 +87,17 @@ O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereç
 
 As cores estão nas variáveis do começo do CSS do `index.html` (`--bg`, `--panel`, `--verde`, `--accent`).
 
+## Idiomas
+
+O site é escrito em português do Brasil (padrão). No cabeçalho há botões para traduzir a página para: English, Español, Français, Deutsch, Italiano, 中文, 日本語, 한국어, Русский, العربية e हिन्दी. O botão **Português** volta ao original.
+
+- A tradução usa o Google Tradutor de sites (gratuito, sem chave). O script do Google só é carregado quando o visitante escolhe outro idioma; em português, nada é carregado.
+- A escolha fica salva em um cookie (`googtrans`) por um ano e é mantida ao navegar e recarregar.
+- Tudo é traduzido: menus, filtros, categorias, notícias e as mensagens do site. Nomes de revistas e o nome "O Porão" ficam sem tradução (atributo `translate="no"`). Para impedir a tradução de outro trecho, acrescente `translate="no"` ao elemento.
+- Não são traduzidos o conteúdo dos PDFs, o banner (é uma imagem/iframe) e o editor de notícias.
+- É tradução automática: a qualidade varia, principalmente em textos longos de notícias.
+- Para mudar os idiomas, edite a lista `LANGS` no script do `index.html` e os botões `<button data-lang="...">` da barra `.langs`.
+
 ## Notícias
 
 O `index.html` tem duas abas: **Revistas** e **Notícias** (`#revistas` e `#noticias`). As notícias vêm do arquivo `noticias.csv`, que você gera e edita na página `noticias-editor.html`.
