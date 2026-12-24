@@ -87,6 +87,44 @@ O banner fica acima da lista de revistas e lê o arquivo `banners.csv` (endereç
 
 As cores estão nas variáveis do começo do CSS do `index.html` (`--bg`, `--panel`, `--verde`, `--accent`).
 
+## Medição de acessos e cliques (Google Tag Manager → Google Analytics 4)
+
+O `index.html` carrega o contêiner **GTM-NPSJ6F3L** (snippet padrão no `<head>` e `<noscript>` logo após o `<body>`) e envia cada interação ao `dataLayer`. Quem transforma isso em relatórios é o Google Tag Manager, ligado a uma propriedade do Google Analytics 4.
+
+### Eventos enviados
+
+| Evento (`event`) | Quando acontece | Parâmetros principais |
+| --- | --- | --- |
+| `virtual_page_view` | Ao abrir a página e ao trocar de aba ou abrir/fechar uma notícia (a página não recarrega, então o Analytics não vê sozinho) | `page_path`, `page_title`, `page_location` |
+| `select_content` | Abrir uma revista (`content_type=revista`) ou uma notícia (`content_type=noticia`) | `item_name`, `item_id`, `magazine`, `country`, `categories`, `author` |
+| `content_close` | Fechar a leitura | `content_type`, `item_name`, `seconds` (tempo com a leitura aberta) |
+| `file_download` | Botão **Baixar PDF** | `item_name`, `file_name`, `link_url` |
+| `pdf_open_tab` | **Abrir em nova aba** na leitura | `item_name`, `link_url` |
+| `banner_view` | Um banner passa a ser exibido | `banner_name`, `banner_link` |
+| `banner_click` | Clique no banner | `banner_name`, `method` (`link` = coluna `link_url`; `iframe` = estimativa) |
+| `filter_use` / `filter_clear` | Marcar ou limpar filtros | `filter_name`, `filter_value`, `selected`, `section` |
+| `search` | Busca digitada (2 letras ou mais, após uma pausa) | `search_term`, `section` |
+| `language_change` | Botão de idioma | `language` |
+| `snow_toggle` | Botão da neve | `state` |
+
+Todos os eventos levam também `site_language` (idioma em uso no site).
+
+### Configuração no Tag Manager (uma vez)
+
+1. No Google Analytics, crie uma propriedade GA4 e copie o ID de medição (`G-XXXXXXX`).
+2. No GTM, crie a tag **Google Analytics: configuração do GA4** (ou "Tag do Google") com esse ID e o acionador **Initialization – All Pages**.
+3. Crie as variáveis do tipo **Variável da camada de dados** para os parâmetros que quiser usar (`item_name`, `content_type`, `magazine`, `country`, `categories`, `search_term`, `filter_name`, `filter_value`, `banner_name`, `seconds`, `language`, `site_language`...).
+4. Crie uma tag **Evento do GA4** com o nome do evento `{{Event}}`, os parâmetros acima e o acionador **Evento personalizado** com a expressão regular `select_content|content_close|file_download|pdf_open_tab|banner_view|banner_click|filter_use|filter_clear|search|language_change|snow_toggle`.
+5. Para as páginas virtuais, crie outra tag de evento `page_view` com os parâmetros `page_location`, `page_title` e `page_path`, acionada pelo evento personalizado `virtual_page_view`. Se o GA4 também enviar o `page_view` automático, desative-o na tag de configuração para não contar duas vezes.
+6. Use a **Visualização** do GTM para conferir os eventos e depois **Publicar**.
+7. No GA4, em *Administrador → Definições personalizadas*, registre como dimensões os parâmetros próprios (`magazine`, `country`, `categories`, `banner_name`, `filter_name`...) para que apareçam nos relatórios.
+
+### Limites
+
+- Não é possível medir o que acontece dentro do PDF (páginas lidas, rolagem) nem dentro do iframe do banner. Para o banner, o clique só é exato quando a coluna `link_url` está preenchida; sem ela o evento é uma estimativa.
+- Bloqueadores de anúncio e de rastreamento impedem parte das medições.
+- O Analytics usa cookies. Pela LGPD, o ideal é avisar o visitante e pedir o consentimento antes de ativar a medição (por exemplo com um aviso de cookies integrado ao Tag Manager).
+
 ## Idiomas
 
 O site é escrito em português do Brasil (padrão). No cabeçalho há botões para traduzir a página para: English, Español, Français, Deutsch, Italiano, 中文, 日本語, 한국어, Русский, العربية e हिन्दी. O botão **Português** volta ao original.

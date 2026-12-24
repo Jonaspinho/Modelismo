@@ -201,16 +201,16 @@ body{top:0!important}
 html.translated-rtl body{direction:rtl}
 html.translated-rtl .langs,html.translated-rtl .tabs{direction:ltr}
 </style>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NPSJ6F3L"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NPSJ6F3L');</script>
+<!-- End Google Tag Manager -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8655690012436378"
      crossorigin="anonymous"></script>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NPSJ6F3L" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="lights" aria-hidden="true"></div>
@@ -326,6 +326,20 @@ html.translated-rtl .langs,html.translated-rtl .tabs{direction:ltr}
 
 <script>
 const $=id=>document.getElementById(id);
+/* ---------- Medição: eventos enviados ao dataLayer do Google Tag Manager (→ Google Analytics 4) ---------- */
+function siteLang(){return (document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([\w-]+)/)||[])[1]||"pt"}
+function track(name,params){
+  try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:name,site_language:siteLang()},params||{}))}catch{}
+}
+const timers={};
+const startTimer=k=>{timers[k]=Date.now()};
+const endTimer=k=>{const t=timers[k];delete timers[k];return t?Math.round((Date.now()-t)/1000):0};
+let curRev=null,curNews=null,curBanner=null,lastPage="";
+function trackPage(){
+  const p="/"+(location.hash||"#revistas");
+  if(p===lastPage)return;lastPage=p;
+  track("virtual_page_view",{page_path:p,page_location:location.href,page_title:document.title});
+}
 let films=[];
 const state={series:new Set(),genres:new Set(),decade:"",country:"",q:"",sort:"pub"};
 
@@ -509,8 +523,11 @@ function openReader(f,card){
   else{o.hidden=true;$("rFrame").hidden=true;$("rFrame").src="about:blank";$("rNote").textContent="Esta revista ainda não tem um link de PDF no CSV (coluna pdf_url)."}
   $("reader").hidden=false;document.body.style.overflow="hidden";
   $("rClose").focus();
+  curRev=f;startTimer("rev");
+  track("select_content",{content_type:"revista",item_id:f.title,item_name:f.title,magazine:f.series,country:f.country,categories:f.genres.join(";")});
 }
 function closeReader(){
+  if(curRev){track("content_close",{content_type:"revista",item_name:curRev.title,seconds:endTimer("rev")});curRev=null}
   $("reader").hidden=true;$("rFrame").src="about:blank";document.body.style.overflow="";
   if(lastCard)lastCard.focus();
 }
@@ -589,7 +606,8 @@ function showBanner(){
   if(!ok.length){$("banner").hidden=true;$("bannerFrame").src="about:blank";bShown="";return}
   const b=ok[bIdx%ok.length];bIdx++;
   $("banner").hidden=false;
-  if(b.img!==bShown){$("bannerFrame").src=b.img;bShown=b.img}
+  curBanner=b;
+  if(b.img!==bShown){$("bannerFrame").src=b.img;bShown=b.img;track("banner_view",{banner_name:b.titulo,banner_link:b.link||""})}
   $("bannerFrame").title=b.titulo||"Banner";
   const a=$("bannerLink");
   if(b.link){a.href=b.link;a.setAttribute("aria-label",(b.titulo||"Anúncio")+" (abre em nova janela)")}else a.removeAttribute("href");
@@ -767,9 +785,12 @@ function showArticle(n){
   $("newsReader").hidden=false;document.body.style.overflow="hidden";
   document.title=n.title+" — O Porão";
   $("nClose").focus();
+  curNews=n;startTimer("news");
+  track("select_content",{content_type:"noticia",item_id:n.id,item_name:n.title,categories:n.cats.join(";"),author:n.author});
 }
 function hideArticle(){
   if(!openId&&$("newsReader").hidden)return;
+  if(curNews){track("content_close",{content_type:"noticia",item_name:curNews.title,seconds:endTimer("news")});curNews=null}
   openId="";$("newsReader").hidden=true;$("nBody").innerHTML="";
   document.body.style.overflow="";document.title="O Porão";
   if(lastNewsCard&&document.body.contains(lastNewsCard))lastNewsCard.focus();
@@ -796,6 +817,7 @@ function route(){
   }else{
     hideArticle();setView(h==="noticias"?"news":"mag");
   }
+  trackPage();
 }
 addEventListener("hashchange",route);
 fetch(ghRaw(new URLSearchParams(location.search).get("news")||NEWS_URL),{cache:"no-cache"})
@@ -804,6 +826,31 @@ fetch(ghRaw(new URLSearchParams(location.search).get("news")||NEWS_URL),{cache:"
   .catch(()=>{news=[];console.warn("Notícias: não foi possível carregar noticias.csv (confira NEWS_URL).")})
   .finally(()=>{newsLoaded=true;buildNewsFilters();renderNews();route()});
 renderNews();route();
+
+/* ---------- Medição: cliques e interações ---------- */
+$("rDownload").addEventListener("click",()=>{if(curRev)track("file_download",{content_type:"revista",item_name:curRev.title,file_name:curRev.title+".pdf",link_url:curRev.dl})});
+$("rOpen").addEventListener("click",()=>{if(curRev)track("pdf_open_tab",{content_type:"revista",item_name:curRev.title,link_url:curRev.pdf})});
+$("bannerLink").addEventListener("click",()=>{if(curBanner)track("banner_click",{banner_name:curBanner.titulo,link_url:curBanner.link,method:"link"})});
+/* Banner sem link_url: o clique acontece dentro do iframe, que a página não enxerga.
+   Estimativa: o foco passa para o iframe enquanto o mouse está sobre o banner. */
+(function(){
+  let over=false;const box=$("bannerBox");
+  box.addEventListener("mouseenter",()=>{over=true});box.addEventListener("mouseleave",()=>{over=false});
+  addEventListener("blur",()=>setTimeout(()=>{
+    if(over&&curBanner&&!curBanner.link&&document.activeElement===$("bannerFrame"))track("banner_click",{banner_name:curBanner.titulo,method:"iframe"});
+  },0));
+})();
+$("filters").addEventListener("change",e=>{
+  const t=e.target;if(!t.matches("input[type=checkbox],select"))return;
+  const fs=t.closest("fieldset"),p={filter_name:(fs&&fs.id)||t.id,filter_value:t.value||"todos",section:$("newsView").hidden?"revistas":"noticias"};
+  if(t.type==="checkbox")p.selected=t.checked;
+  track("filter_use",p);
+});
+["clear","nclear"].forEach(id=>$(id).addEventListener("click",()=>track("filter_clear",{section:id==="clear"?"revistas":"noticias"})));
+[["q","revistas"],["nq","noticias"]].forEach(([id,sec])=>{
+  let tm;$(id).addEventListener("input",e=>{clearTimeout(tm);const v=e.target.value.trim().toLowerCase();
+    tm=setTimeout(()=>{if(v.length>=2)track("search",{search_term:v,section:sec})},900)});
+});
 
 /* ---------- NATAL: neve animada ---------- */
 (function(){
@@ -842,7 +889,7 @@ renderNews();route();
     if(on){size();last=performance.now();raf=requestAnimationFrame(frame)}
     try{localStorage.setItem("porao_neve",on?"1":"0")}catch{}
   }
-  btn.addEventListener("click",()=>{on=!on;apply()});
+  btn.addEventListener("click",()=>{on=!on;apply();track("snow_toggle",{state:on?"on":"off"})});
   let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(on)size()},150)});
   apply();
 })();
@@ -865,7 +912,7 @@ renderNews();route();
         const v=`googtrans=/pt/${l};max-age=31536000;path=/`;
         document.cookie=v;if(host.includes("."))document.cookie=v+`;domain=${host}`;
       }
-      location.reload();
+      track("language_change",{language:l});setTimeout(()=>location.reload(),250);
     });
   });
   if(cur!=="pt"){
