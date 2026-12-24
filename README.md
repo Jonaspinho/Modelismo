@@ -98,7 +98,7 @@ O envio automático de `page_view` está desligado de propósito: a página envi
 | Evento | Quando acontece | Parâmetros principais |
 | --- | --- | --- |
 | `page_view` | Ao abrir a página e ao trocar de aba ou abrir/fechar uma notícia | `page_title` (Revistas, Notícias ou o título da notícia), `page_location` |
-| `select_content` | Abrir uma revista (`content_type=revista`) ou uma notícia (`content_type=noticia`) | `item_name`, `item_id`, `magazine`, `country`, `categories`, `author` |
+| `select_content` | Abrir uma revista (`content_type=revista`) ou uma notícia (`content_type=noticia`) | `content_key`, `item_name`, `item_id`, `magazine`, `country`, `categories`, `author` |
 | `content_close` | Fechar a leitura | `content_type`, `item_name`, `seconds` (tempo com a leitura aberta) |
 | `pdf_download` | Botão **Baixar PDF** | `item_name`, `file_name`, `link_url` |
 | `pdf_open_tab` | **Abrir em nova aba** na leitura | `item_name`, `link_url` |
@@ -124,6 +124,38 @@ Todos levam também `site_language` (idioma em uso no site).
 - Não é possível medir o que acontece dentro do PDF (páginas lidas, rolagem) nem dentro do iframe do banner. Para o banner, o clique só é exato quando a coluna `link_url` está preenchida; sem ela o evento é uma estimativa.
 - Bloqueadores de anúncio e de rastreamento impedem parte das medições.
 - O Analytics usa cookies. Pela LGPD, o ideal é avisar o visitante e pedir o consentimento antes de ativar a medição (por exemplo, com um aviso de cookies).
+
+## Cliques únicos nos cards
+
+Cada card de revista e de notícia mostra "N cliques únicos" quando há dados. Um clique único conta cada pessoa uma só vez, por conteúdo, mesmo que ela abra várias vezes. O número vem do arquivo `metricas.csv`, que o GitHub Actions atualiza sozinho a cada 6 horas com os dados do Google Analytics 4. Sem dados (ou com zero), o card não mostra nada.
+
+| Arquivo | Para que serve |
+| --- | --- |
+| `metricas.csv` | Colunas `chave`, `cliques_unicos`, `cliques_totais`. Gerado pelo script; não precisa editar |
+| `scripts/atualizar-metricas.mjs` | Consulta o Analytics e grava o `metricas.csv` |
+| `.github/workflows/metricas.yml` | Roda o script a cada 6 horas (e sob demanda) e salva o resultado no repositório |
+
+As chaves são `revista:TÍTULO` e `noticia:ID`. Cada abertura de revista ou notícia já envia ao Analytics o parâmetro `content_key` com essa chave.
+
+### Configuração (uma vez)
+
+1. **Dimensão personalizada no GA4:** *Administrador → Definições personalizadas → Dimensões personalizadas → Criar*. Nome: `content_key`; escopo: **Evento**; parâmetro do evento: `content_key`.
+2. **Google Cloud:** em console.cloud.google.com, crie um projeto (ou use um existente), ative a API **Google Analytics Data API** e crie uma **conta de serviço**. Em *Chaves*, crie uma chave do tipo JSON e baixe o arquivo.
+3. **Acesso no Analytics:** em *Administrador → Acesso à propriedade*, adicione o e-mail da conta de serviço (`...@...iam.gserviceaccount.com`) com a função **Leitor**.
+4. **Segredos no GitHub:** no repositório, *Settings → Secrets and variables → Actions → New repository secret*:
+   - `GA_PROPERTY_ID`: o número do **ID da propriedade** (em *Administrador → Detalhes da propriedade*; não é o `G-...` nem o ID da conta);
+   - `GA_SERVICE_ACCOUNT_JSON`: o conteúdo completo do arquivo JSON da conta de serviço.
+5. **Permissão do workflow:** *Settings → Actions → General → Workflow permissions → Read and write permissions*.
+6. Na aba **Actions**, escolha **Atualizar métricas → Run workflow** para a primeira atualização. Depois disso, ela roda sozinha.
+
+### Observações
+
+- Só contam os cliques enviados depois que o `content_key` passou a existir; acessos anteriores não entram.
+- O Analytics leva de algumas horas a 24-48 horas para fechar os números, então o card não é em tempo real.
+- "Único" é por pessoa/navegador, segundo o Analytics. Visitantes que bloqueiam o Analytics ou recusam cookies não são contados, então o número tende a ficar abaixo do real.
+- Se o Analytics aplicar limites de privacidade a números muito baixos, alguns valores podem não aparecer.
+- O repositório precisa permitir o Actions; em repositório privado o GitHub Pages precisa de plano pago, mas o Actions funciona normalmente.
+- Para ler o CSV de outro endereço, troque `METRICS_URL` no `index.html` ou use `?metrics=ENDERECO`.
 
 ## Idiomas
 

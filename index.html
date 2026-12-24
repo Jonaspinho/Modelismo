@@ -78,6 +78,8 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .banner a{position:absolute;inset:0;z-index:1;display:block}
 .banner a:not([href]){display:none}
 .banner iframe{position:absolute;top:0;left:0;width:1402px;height:285px;border:0;transform-origin:0 0;background:#fff}
+.mclick{display:block;margin-top:8px;font-size:.8rem;font-weight:600;color:var(--ink)}
+.mclick:empty{display:none}
 .empty{grid-column:1/-1;padding:40px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .reader[hidden]{display:none}
@@ -338,6 +340,11 @@ const timers={};
 const startTimer=k=>{timers[k]=Date.now()};
 const endTimer=k=>{const t=timers[k];delete timers[k];return t?Math.round((Date.now()-t)/1000):0};
 let curRev=null,curNews=null,curBanner=null,lastPage="";
+/* Cliques únicos por conteúdo, lidos de metricas.csv (gerado pelo GitHub Actions a partir do Google Analytics) */
+const metrics={};
+const clickText=m=>m&&m.u>0?`${m.u.toLocaleString("pt-BR")} ${m.u===1?"clique único":"cliques únicos"}`:"";
+const clk=k=>`<span class="mclick" data-k="${esc(k)}">${clickText(metrics[k])}</span>`;
+function applyMetrics(){document.querySelectorAll(".mclick").forEach(el=>{el.textContent=clickText(metrics[el.dataset.k])})}
 function trackPage(){
   const p="/"+(location.hash||"#revistas");
   if(p===lastPage)return;lastPage=p;
@@ -496,6 +503,7 @@ const cardHtml=f=>`
         <p>${esc(f.genres.join(", "))}</p>
         <p>${esc(f.country)} · ${f.year||"—"}</p>
         <p>Publicação: ${fmt(f.pub)}</p>
+        ${clk("revista:"+f.title)}
       </div>
     </button>`;
 function updateStatus(){
@@ -529,7 +537,7 @@ function openReader(f,card){
   $("reader").hidden=false;document.body.style.overflow="hidden";
   $("rClose").focus();
   curRev=f;startTimer("rev");
-  track("select_content",{content_type:"revista",item_id:f.title,item_name:f.title,magazine:f.series,country:f.country,categories:f.genres.join(";")});
+  track("select_content",{content_type:"revista",content_key:"revista:"+f.title,item_id:f.title,item_name:f.title,magazine:f.series,country:f.country,categories:f.genres.join(";")});
 }
 function closeReader(){
   if(curRev){track("content_close",{content_type:"revista",item_name:curRev.title,seconds:endTimer("rev")});curRev=null}
@@ -740,6 +748,7 @@ function newsCardHtml(n){
       <h3>${esc(n.title)}</h3>
       <p class="nmeta">${[n.date?fmt(n.date):"",n.author].filter(Boolean).map(esc).join(" · ")}</p>
       ${n.summary?`<p>${esc(n.summary)}</p>`:""}
+      ${clk("noticia:"+n.id)}
     </div></button>`;
 }
 function renderNews(){
@@ -791,7 +800,7 @@ function showArticle(n){
   document.title=n.title+" — O Porão";
   $("nClose").focus();
   curNews=n;startTimer("news");
-  track("select_content",{content_type:"noticia",item_id:n.id,item_name:n.title,categories:n.cats.join(";"),author:n.author});
+  track("select_content",{content_type:"noticia",content_key:"noticia:"+n.id,item_id:n.id,item_name:n.title,categories:n.cats.join(";"),author:n.author});
 }
 function hideArticle(){
   if(!openId&&$("newsReader").hidden)return;
@@ -831,6 +840,18 @@ fetch(ghRaw(new URLSearchParams(location.search).get("news")||NEWS_URL),{cache:"
   .catch(()=>{news=[];console.warn("Notícias: não foi possível carregar noticias.csv (confira NEWS_URL).")})
   .finally(()=>{newsLoaded=true;buildNewsFilters();renderNews();route()});
 renderNews();route();
+
+/* ---------- Cliques únicos (metricas.csv) ---------- */
+const METRICS_URL="metricas.csv"; /* ou o link raw do GitHub; também aceita ?metrics=ENDERECO */
+fetch(ghRaw(new URLSearchParams(location.search).get("metrics")||METRICS_URL),{cache:"no-cache"})
+  .then(r=>r.ok?r.text():"")
+  .then(t=>{
+    const rows=parseCSV(t);if(rows.length<2)return;
+    const head=rows[0].map(h=>h.trim().toLowerCase());
+    rows.slice(1).forEach(r=>{const o={};head.forEach((h,i)=>o[h]=(r[i]||"").trim());
+      if(o.chave)metrics[o.chave]={u:Number(o.cliques_unicos)||0,t:Number(o.cliques_totais)||0}});
+    applyMetrics();
+  }).catch(()=>{});
 
 /* ---------- Medição: cliques e interações ---------- */
 $("rDownload").addEventListener("click",()=>{if(curRev)track("pdf_download",{content_type:"revista",item_name:curRev.title,file_name:curRev.title+".pdf",link_url:curRev.dl})});
