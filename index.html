@@ -201,16 +201,19 @@ body{top:0!important}
 html.translated-rtl body{direction:rtl}
 html.translated-rtl .langs,html.translated-rtl .tabs{direction:ltr}
 </style>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NPSJ6F3L');</script>
-<!-- End Google Tag Manager -->
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1X965WZHRQ"></script>
+<script>
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js',new Date());
+  gtag('config','G-1X965WZHRQ',{send_page_view:false}); /* o page_view é enviado pelo script da página a cada seção */
+</script>
+<!-- End Google Analytics 4 -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8655690012436378"
      crossorigin="anonymous"></script>
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NPSJ6F3L" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 <canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="lights" aria-hidden="true"></div>
@@ -326,10 +329,10 @@ html.translated-rtl .langs,html.translated-rtl .tabs{direction:ltr}
 
 <script>
 const $=id=>document.getElementById(id);
-/* ---------- Medição: eventos enviados ao dataLayer do Google Tag Manager (→ Google Analytics 4) ---------- */
+/* ---------- Medição: eventos enviados ao Google Analytics 4 (gtag) ---------- */
 function siteLang(){return (document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([\w-]+)/)||[])[1]||"pt"}
 function track(name,params){
-  try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:name,site_language:siteLang()},params||{}))}catch{}
+  try{gtag("event",name==="virtual_page_view"?"page_view":name,Object.assign({site_language:siteLang()},params||{}))}catch{}
 }
 const timers={};
 const startTimer=k=>{timers[k]=Date.now()};
@@ -338,7 +341,9 @@ let curRev=null,curNews=null,curBanner=null,lastPage="";
 function trackPage(){
   const p="/"+(location.hash||"#revistas");
   if(p===lastPage)return;lastPage=p;
-  track("virtual_page_view",{page_path:p,page_location:location.href,page_title:document.title});
+  const h=location.hash.replace(/^#/,"");
+  const title=h.startsWith("noticia-")&&openId?document.title:(h==="noticias"||h.startsWith("noticia-")?"Notícias":"Revistas")+" — O Porão";
+  track("virtual_page_view",{page_location:location.href,page_title:title});
 }
 let films=[];
 const state={series:new Set(),genres:new Set(),decade:"",country:"",q:"",sort:"pub"};
@@ -828,7 +833,7 @@ fetch(ghRaw(new URLSearchParams(location.search).get("news")||NEWS_URL),{cache:"
 renderNews();route();
 
 /* ---------- Medição: cliques e interações ---------- */
-$("rDownload").addEventListener("click",()=>{if(curRev)track("file_download",{content_type:"revista",item_name:curRev.title,file_name:curRev.title+".pdf",link_url:curRev.dl})});
+$("rDownload").addEventListener("click",()=>{if(curRev)track("pdf_download",{content_type:"revista",item_name:curRev.title,file_name:curRev.title+".pdf",link_url:curRev.dl})});
 $("rOpen").addEventListener("click",()=>{if(curRev)track("pdf_open_tab",{content_type:"revista",item_name:curRev.title,link_url:curRev.pdf})});
 $("bannerLink").addEventListener("click",()=>{if(curBanner)track("banner_click",{banner_name:curBanner.titulo,link_url:curBanner.link,method:"link"})});
 /* Banner sem link_url: o clique acontece dentro do iframe, que a página não enxerga.
