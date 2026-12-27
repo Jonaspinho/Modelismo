@@ -76,6 +76,11 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
 #prev .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .inl{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
 [hidden]{display:none!important}
+.adv{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.adv p{margin:8px 0;font-size:.85rem;color:var(--muted)}
+.adv code{font-size:.82rem}
+.adv-on #tb{opacity:.45;pointer-events:none}
+.article iframe.advframe{display:block;width:100%;aspect-ratio:auto;height:240px;border:0;border-radius:0}
 .sr{position:absolute;left:-9999px}
 @media (max-width:900px){.wrap{grid-template-columns:1fr}#items{max-height:30vh}}
 @media (max-width:560px){.grid2{grid-template-columns:1fr}}
@@ -133,7 +138,7 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
         <label class="f">Categorias <small>separe com ponto e vírgula (;)</small>
           <input type="text" id="f_cat" list="catlist" placeholder="Eventos; Lançamentos"></label>
         <datalist id="catlist"></datalist>
-        <label class="f">Autor<input type="text" id="f_autor"></label>
+        <label class="f">Autor<input type="text" id="f_autor" value="O Porão"></label>
         <label class="f">Data e hora de publicação <small>no futuro = agendada</small><input type="datetime-local" id="f_data"></label>
         <label class="f">Status
           <select id="f_status"><option value="publicado">Publicado</option><option value="rascunho">Rascunho (não aparece no site)</option></select></label>
@@ -148,6 +153,13 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
         </div>
       </div>
 
+      <div class="adv">
+        <label class="inl"><input type="checkbox" id="adv"> Modo avançado: HTML com JavaScript e CSS</label>
+        <div id="advHelp" hidden>
+          <p>O texto é salvo <strong>exatamente como você escrever</strong> (<code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, eventos, SVG, vídeos, bibliotecas externas...) e, no site, roda dentro de uma área isolada (iframe): o código funciona, mas não enxerga nem altera o resto da página. O editor visual, a tradução automática e a medição de cliques não se aplicam a esse texto. Para voltar ao editor visual, desmarque a opção: scripts e estilos serão removidos.</p>
+          <button type="button" id="advEx">Inserir exemplo de animação de imagens</button>
+        </div>
+      </div>
       <div class="toolbar" id="tb" role="toolbar" aria-label="Formatação do texto">
         <div class="grp">
           <button type="button" data-cmd="undo" title="Desfazer">↶</button>
@@ -325,12 +337,26 @@ function sanitizeHtml(html){
 }
 
 
+/* Modo avançado: o HTML é guardado como foi escrito (marcado com <!--avancado-->) e roda em um iframe isolado */
+const ADV_RE=/^\s*<!--\s*avancado\s*-->/i;
+function advDoc(raw,id){
+  const body=String(raw).replace(ADV_RE,"");
+  const rep=`(function(){var id=${JSON.stringify(String(id)).replace(/</g,"\\u003c")};function s(){parent.postMessage({porao:"h",id:id,h:Math.ceil(document.documentElement.scrollHeight)},"*")}addEventListener("load",s);addEventListener("resize",s);if(window.ResizeObserver)new ResizeObserver(s).observe(document.body);setTimeout(s,300);setTimeout(s,1500)})();`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>html,body{margin:0}body{font:400 1.05rem/1.7 "Instrument Sans","Segoe UI",sans-serif;color:#143424;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style></head><body>${body}<script>${rep}<\/script></body></html>`;
+}
+const ADV_SANDBOX="allow-scripts allow-popups allow-popups-to-escape-sandbox";
+addEventListener("message",e=>{
+  const d=e.data;if(!d||d.porao!=="h")return;
+  document.querySelectorAll("iframe.advframe").forEach(f=>{if(e.source===f.contentWindow)f.style.height=Math.min(Math.max(+d.h||0,60),20000)+"px"});
+});
+
+
 /* ---------- Dados ---------- */
 const LS="porao_noticias_v1";
 const isEmbedded=v=>/^data:/i.test(String(v||"").trim());
 const EMB_MSG="A capa precisa ser um link (https://… ou noticias/foto.jpg), não uma imagem embutida. Use “Gerar arquivo da imagem…” ou cole o link.";
 const COLS=["id","titulo","resumo","categoria","autor","data_publicacao","status","imagem_url","conteudo_html"];
-let items=[],curId=null,dirty=false,unsent=false,sourceMode=false,saved=null;
+let items=[],curId=null,dirty=false,unsent=false,sourceMode=false,saved=null,advanced=false;
 const csvCell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
 const toCSV=()=>"\uFEFF"+[COLS.join(","),...items.map(n=>COLS.map(c=>csvCell(n[c])).join(","))].join("\n")+"\n";
 function parseItems(text){
@@ -359,7 +385,7 @@ function renderList(){
   $("items").innerHTML=arr.map(n=>`<li><button type="button" data-id="${esc(n.id)}"${n.id===curId?' aria-current="true"':""}>${esc(n.titulo)}${n.status==="rascunho"?'<span class="tag">rascunho</span>':""}<small>${fmtD(n.data_publicacao)}${n.categoria?" · "+esc(n.categoria):""}</small></button></li>`).join("")||'<li style="padding:8px;color:#bfc7b5">Nenhuma notícia.</li>';
   const cats=[...new Set(items.flatMap(n=>n.categoria.split(";").map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
   $("catlist").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
-  const emb=items.filter(n=>isEmbedded(n.imagem_url)||/src="data:image/i.test(n.conteudo_html)).length;
+  const emb=items.filter(n=>isEmbedded(n.imagem_url)||(!ADV_RE.test(n.conteudo_html)&&/src="data:image/i.test(n.conteudo_html))).length;
   const cv=$("convert");cv.hidden=!emb;cv.textContent=`Converter imagens embutidas (${emb})…`;
   const kb=Math.round(new Blob([toCSV()]).size/1024);
   $("csvinfo").textContent=`${items.length} notícia(s) · ${kb} KB${unsent?" · alterações ainda não baixadas":""}${kb>800?" · arquivo grande: converta as imagens embutidas em links":""}`;
@@ -375,10 +401,13 @@ function load(id){
   $("f_titulo").value=n.titulo;$("f_resumo").value=n.resumo;$("f_cat").value=n.categoria;$("f_autor").value=n.autor;
   $("f_data").value=n.data_publicacao?n.data_publicacao.slice(0,16).replace(" ","T"):"";
   $("f_status").value=n.status;$("f_img").value=n.imagem_url;coverPrev();
-  setHtml(sanitizeHtml(n.conteudo_html));setDirty(false);renderList();
+  if(ADV_RE.test(n.conteudo_html)){setAdvanced(true,true);$("src").value=n.conteudo_html.replace(ADV_RE,"").replace(/^\n/,"")}
+  else{setAdvanced(false,true);setHtml(sanitizeHtml(n.conteudo_html))}
+  setDirty(false);renderList();
 }
 function blank(){
-  curId=null;$("form").reset();$("f_data").value=nowLocal();$("f_status").value="publicado";
+  setAdvanced(false,true);
+  curId=null;$("form").reset();$("f_autor").value="O Porão";$("f_data").value=nowLocal();$("f_status").value="publicado";
   $("f_img").value="";coverPrev();setHtml("");setDirty(false);renderList();$("f_titulo").focus();
 }
 function setDirty(v){dirty=v;$("dirty").textContent=v?"Alterações não salvas":"";}
@@ -388,14 +417,14 @@ $("form").addEventListener("input",()=>setDirty(true));
 $("f_img").addEventListener("input",coverPrev);
 const localImgs={}; /* caminho → blob local, só para a prévia nesta sessão */
 function coverPrev(){const v=$("f_img").value.trim(),u=localImgs[v]||safeImgSrc(v),i=$("coverPrev");if(u){i.src=u;i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}}
-function plainText(html){const d=document.createElement("div");d.innerHTML=html;return d.textContent.replace(/\s+/g," ").trim()}
+function plainText(html){const d=new DOMParser().parseFromString("<body>"+String(html),"text/html");d.querySelectorAll("script,style,template").forEach(x=>x.remove());return d.body.textContent.replace(/\s+/g," ").trim()}
 function uniqueId(base){let id=base||"noticia",k=2;while(items.some(n=>n.id===id&&n.id!==curId))id=`${base}-${k++}`;return id}
 /* Monta o registro da notícia que está no formulário (sem salvar). */
 function collect(){
-  if(sourceMode)toVisual();
+  if(sourceMode&&!advanced)toVisual();
   const titulo=$("f_titulo").value.trim();
   if(!titulo)return null;
-  const html=sanitizeHtml($("ed").innerHTML);
+  const html=advanced?"<!--avancado-->\n"+$("src").value.replace(ADV_RE,"").trim():sanitizeHtml($("ed").innerHTML);
   const data=($("f_data").value||nowLocal())+":00";
   return{
     id:curId||uniqueId(slug(titulo)+"-"+data.slice(0,10).replace(/-/g,"")),
@@ -490,8 +519,43 @@ ed.addEventListener("paste",e=>{
   const h=e.clipboardData.getData("text/html"),t=e.clipboardData.getData("text/plain");
   document.execCommand(h?"insertHTML":"insertText",false,h?sanitizeHtml(h):t);setDirty(true);updateWc();
 });
+function setAdvanced(on,silent){
+  if(on===advanced)return true;
+  if(on){
+    if(!sourceMode){$("src").value=ed.innerHTML.replace(/<\/(p|h[1-4]|ul|ol|li|blockquote|table|tr|pre)>/g,"</$1>\n");ed.style.display="none";$("src").style.display="block";sourceMode=true}
+    advanced=true;
+  }else{
+    const raw=$("src").value;
+    if(!silent&&/<script|<style|\son\w+\s*=/i.test(raw)&&!confirm("Ao sair do modo avançado, scripts, estilos e atributos de evento serão removidos do texto. Continuar?")){$("adv").checked=true;return false}
+    advanced=false;
+    if(sourceMode){setHtml(silent?"":sanitizeHtml(raw));$("src").style.display="none";ed.style.display="";sourceMode=false}
+    $("src").value="";
+  }
+  $("adv").checked=advanced;$("advHelp").hidden=!advanced;$("b_src").disabled=advanced;
+  document.querySelector(".edit").classList.toggle("adv-on",advanced);
+  $("b_src").setAttribute("aria-pressed",String(advanced));
+  return true;
+}
+$("adv").addEventListener("change",e=>{if(setAdvanced(e.target.checked,false))setDirty(true)});
+$("advEx").addEventListener("click",()=>{
+  const ex=`<div id="slides" style="position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#143424">
+  <img src="noticias/foto1.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s;opacity:1">
+  <img src="noticias/foto2.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s;opacity:0">
+  <img src="noticias/foto3.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s;opacity:0">
+</div>
+<script>
+(function(){
+  var im=document.querySelectorAll('#slides img'),i=0;
+  setInterval(function(){im[i].style.opacity=0;i=(i+1)%im.length;im[i].style.opacity=1},3000);
+})();
+<\/script>
+`;
+  const t=$("src"),p=t.selectionStart??t.value.length;
+  t.value=t.value.slice(0,p)+ex+t.value.slice(p);setDirty(true);t.focus();
+});
 function toVisual(){setHtml(sanitizeHtml($("src").value));$("src").style.display="none";ed.style.display="";sourceMode=false;$("b_src").setAttribute("aria-pressed","false")}
 $("b_src").addEventListener("click",()=>{
+  if(advanced)return;
   if(sourceMode){toVisual();return}
   $("src").value=ed.innerHTML.replace(/<\/(p|h[1-4]|ul|ol|li|blockquote|table|tr|pre)>/g,"</$1>\n");
   ed.style.display="none";$("src").style.display="block";sourceMode=true;$("b_src").setAttribute("aria-pressed","true");
@@ -629,10 +693,10 @@ $("convert").addEventListener("click",()=>{
   for(const it of items){
     const base=(it.id||"noticia").slice(0,80).replace(/-+$/,"")||"noticia";
     if(isEmbedded(it.imagem_url)){const p=toFile(it.imagem_url,base);if(p){it.imagem_url=p;capas++}}
-    if(/src="data:image/i.test(it.conteudo_html)){
-      const dv=document.createElement("div");dv.innerHTML=it.conteudo_html;let i=1;
+    if(!ADV_RE.test(it.conteudo_html)&&/src="data:image/i.test(it.conteudo_html)){
+      const dv=new DOMParser().parseFromString("<body>"+it.conteudo_html,"text/html");let i=1;
       dv.querySelectorAll("img").forEach(img=>{const p=toFile(img.getAttribute("src")||"",`${base}-${i}`);if(p){img.setAttribute("src",p);i++;corpo++}});
-      it.conteudo_html=sanitizeHtml(dv.innerHTML);
+      it.conteudo_html=sanitizeHtml(dv.body.innerHTML);
     }
   }
   if(!files.length){note("Não há imagens embutidas para converter.");return}
@@ -643,9 +707,11 @@ $("convert").addEventListener("click",()=>{
 
 /* Pré-visualização */
 $("prevBtn").addEventListener("click",()=>{
-  if(sourceMode)toVisual();
+  if(sourceMode&&!advanced)toVisual();
   const v0=$("f_img").value.trim(),img=localImgs[v0]||safeImgSrc(v0);
-  $("prevBody").innerHTML=`<article class="article">${img?`<img src="${esc(img)}" alt="">`:""}<h1>${esc($("f_titulo").value||"Sem título")}</h1>${sanitizeHtml(ed.innerHTML)}</article>`;
+  const corpo=advanced?`<iframe class="advframe" sandbox="${ADV_SANDBOX}" title="Pré-visualização" scrolling="no"></iframe>`:sanitizeHtml(ed.innerHTML);
+  $("prevBody").innerHTML=`<article class="article">${img?`<img src="${esc(img)}" alt="">`:""}<h1>${esc($("f_titulo").value||"Sem título")}</h1>${corpo}</article>`;
+  if(advanced)$("prevBody").querySelector("iframe.advframe").srcdoc=advDoc($("src").value,"preview");
   $("prev").showModal();
 });
 $("prevClose").addEventListener("click",()=>$("prev").close());

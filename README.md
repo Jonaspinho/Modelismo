@@ -200,6 +200,18 @@ Observações:
 - As imagens inseridas dentro do texto pelo botão *Imagem* ainda podem ser embutidas; para o CSV ficar leve, use o link da imagem.
 - O HTML é limpo ao salvar e de novo ao exibir: scripts, eventos (`onclick`...), links `javascript:` e vídeos que não sejam do YouTube/Vimeo são removidos.
 - Quem tiver acesso ao endereço do editor consegue abrir a página, mas só quem enviar o CSV ao repositório consegue publicar.
+### Modo avançado (HTML com JavaScript e CSS)
+
+No editor, marque **Modo avançado** acima da barra de formatação para escrever o corpo da notícia direto em HTML, com `<script>`, `<style>`, eventos, SVG, vídeos e bibliotecas externas (por exemplo, para animar imagens). O botão **Inserir exemplo de animação de imagens** coloca um carrossel de exemplo.
+
+- O texto é salvo exatamente como escrito, com a marca `<!--avancado-->` no início do campo `conteudo_html`. É essa marca que faz o site tratar a notícia como avançada.
+- No site, o conteúdo roda dentro de um **iframe isolado** (`sandbox`): o JavaScript funciona, mas não acessa a página, os cookies nem o `localStorage` do site. Links abrem em nova aba.
+- A altura do iframe se ajusta sozinha ao conteúdo.
+- Limites: o editor visual, a tradução automática e a medição de cliques dentro do texto não se aplicam a notícias avançadas. A capa, o título e o autor continuam normais.
+- Ao desmarcar o modo avançado, scripts, estilos e eventos são removidos do texto (o editor pede confirmação).
+- Cuidado: o código que você escrever roda no navegador de todos os leitores. Use só scripts e bibliotecas em que confia.
+- O **autor** vem preenchido com "O Porão" em notícias novas e pode ser alterado.
+
 - Para ler as notícias de outro endereço, troque `NEWS_URL` no `index.html` ou use `?news=ENDERECO`.
 
 ## Tema de Natal
