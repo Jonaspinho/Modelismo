@@ -3441,7 +3441,32 @@
   }
 }
 </style>
+<script>
+function ampliarFoto(foto) {
+  const visualizador = document.getElementById("visualizador");
+  const fotoAmpliada = document.getElementById("fotoAmpliada");
 
+  fotoAmpliada.src = foto.src;
+  fotoAmpliada.alt = foto.alt;
+  visualizador.classList.add("ativo");
+  document.body.style.overflow = "hidden";
+}
+
+function fecharFoto() {
+  const visualizador = document.getElementById("visualizador");
+  const fotoAmpliada = document.getElementById("fotoAmpliada");
+
+  visualizador.classList.remove("ativo");
+  fotoAmpliada.src = "";
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    fecharFoto();
+  }
+});
+</script>
 <div class="galeria-fotos">
 
   <figure class="galeria-item">
@@ -3481,32 +3506,7 @@
   <img id="fotoAmpliada" src="" alt="Fotografia ampliada" onclick="event.stopPropagation();">
 </div>
 
-<script>
-function ampliarFoto(foto) {
-  const visualizador = document.getElementById("visualizador");
-  const fotoAmpliada = document.getElementById("fotoAmpliada");
 
-  fotoAmpliada.src = foto.src;
-  fotoAmpliada.alt = foto.alt;
-  visualizador.classList.add("ativo");
-  document.body.style.overflow = "hidden";
-}
-
-function fecharFoto() {
-  const visualizador = document.getElementById("visualizador");
-  const fotoAmpliada = document.getElementById("fotoAmpliada");
-
-  visualizador.classList.remove("ativo");
-  fotoAmpliada.src = "";
-  document.body.style.overflow = "";
-}
-
-document.addEventListener("keydown", function(event) {
-  if (event.key === "Escape") {
-    fecharFoto();
-  }
-});
-</script>
 
 <p><strong>Fontes:</strong></p>
 
