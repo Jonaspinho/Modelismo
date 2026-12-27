@@ -195,7 +195,9 @@ O `index.html` tem duas abas: **Revistas** e **Notícias** (`#revistas` e `#noti
 Observações:
 - O botão **Copiar CSV desta notícia** (ao lado de *Salvar notícia*) copia só a linha da notícia que está no formulário, sem precisar salvá-la. Cole essa linha no fim do `noticias.csv`. Marque *incluir cabeçalho* se for criar um arquivo novo.
 - O editor carrega o `noticias.csv` que está ao lado dele. Para continuar de outro computador, use **Carregar um CSV…**.
-- Imagens enviadas pelo editor são embutidas no CSV e deixam o arquivo grande. Prefira colocar a imagem no repositório (ex.: `noticias/foto.jpg`) e usar o caminho.
+- A **imagem de capa é sempre um link** (`https://…` ou um caminho como `noticias/foto.jpg`); o CSV nunca guarda a imagem embutida (base64). O botão **Gerar arquivo da imagem…** reduz a foto (até 1600 px de largura), baixa o arquivo e preenche o caminho `noticias/<título>-capa.jpg`: coloque esse arquivo na pasta `noticias/` do repositório. Se a capa estiver embutida, o editor não deixa salvar nem copiar o CSV.
+- Notícias antigas com imagens embutidas: o botão **Converter imagens embutidas…** (aparece quando há alguma) baixa um `.zip` com a pasta `noticias/` e troca os dados das imagens por links. Descompacte o zip, envie a pasta ao repositório e baixe o `noticias.csv` atualizado.
+- As imagens inseridas dentro do texto pelo botão *Imagem* ainda podem ser embutidas; para o CSV ficar leve, use o link da imagem.
 - O HTML é limpo ao salvar e de novo ao exibir: scripts, eventos (`onclick`...), links `javascript:` e vídeos que não sejam do YouTube/Vimeo são removidos.
 - Quem tiver acesso ao endereço do editor consegue abrir a página, mas só quem enviar o CSV ao repositório consegue publicar.
 - Para ler as notícias de outro endereço, troque `NEWS_URL` no `index.html` ou use `?news=ENDERECO`.

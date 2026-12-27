@@ -75,6 +75,7 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
 #prevBody{overflow:auto;max-height:calc(90vh - 70px);background:var(--panel)}
 #prev .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .inl{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+[hidden]{display:none!important}
 .sr{position:absolute;left:-9999px}
 @media (max-width:900px){.wrap{grid-template-columns:1fr}#items{max-height:30vh}}
 @media (max-width:560px){.grid2{grid-template-columns:1fr}}
@@ -118,6 +119,7 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
       <label class="btn" for="up">Carregar um CSV…</label>
       <input type="file" id="up" accept=".csv,text/csv" hidden>
       <button id="reload" type="button">Recarregar do arquivo do site</button>
+      <button id="convert" type="button" hidden>Converter imagens embutidas…</button>
       <p id="csvinfo"></p>
     </div>
   </aside>
@@ -135,14 +137,14 @@ dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0;paddin
         <label class="f">Data e hora de publicação <small>no futuro = agendada</small><input type="datetime-local" id="f_data"></label>
         <label class="f">Status
           <select id="f_status"><option value="publicado">Publicado</option><option value="rascunho">Rascunho (não aparece no site)</option></select></label>
-        <div class="f full">Imagem de capa
+        <div class="f full">Imagem de capa (link)
           <div class="cover">
-            <input type="text" id="f_img" placeholder="https://… ou noticias/foto.jpg (arquivo no repositório)" aria-label="Endereço da imagem de capa">
-            <button type="button" id="coverUp">Enviar imagem…</button>
+            <input type="text" id="f_img" placeholder="https://… ou noticias/foto.jpg (arquivo no repositório)" aria-label="Link da imagem de capa">
+            <button type="button" id="coverUp" title="Reduz a foto, baixa o arquivo e preenche o link">Gerar arquivo da imagem…</button>
             <input type="file" id="coverFile" accept="image/*" hidden>
             <img id="coverPrev" alt="Prévia da capa">
           </div>
-          <small>Prefira hospedar a imagem no repositório e colocar o caminho. Imagens enviadas aqui são embutidas no CSV e deixam o arquivo grande.</small>
+          <small>O CSV guarda só o link da imagem, nunca a imagem embutida. Cole um endereço (https://…) ou o caminho de um arquivo do repositório. Em “Gerar arquivo da imagem”, o editor reduz a foto, baixa o arquivo (coloque-o na pasta <code>noticias/</code> do repositório) e preenche o caminho. Proporção recomendada: 16:9.</small>
         </div>
       </div>
 
@@ -325,6 +327,8 @@ function sanitizeHtml(html){
 
 /* ---------- Dados ---------- */
 const LS="porao_noticias_v1";
+const isEmbedded=v=>/^data:/i.test(String(v||"").trim());
+const EMB_MSG="A capa precisa ser um link (https://… ou noticias/foto.jpg), não uma imagem embutida. Use “Gerar arquivo da imagem…” ou cole o link.";
 const COLS=["id","titulo","resumo","categoria","autor","data_publicacao","status","imagem_url","conteudo_html"];
 let items=[],curId=null,dirty=false,unsent=false,sourceMode=false,saved=null;
 const csvCell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -355,8 +359,10 @@ function renderList(){
   $("items").innerHTML=arr.map(n=>`<li><button type="button" data-id="${esc(n.id)}"${n.id===curId?' aria-current="true"':""}>${esc(n.titulo)}${n.status==="rascunho"?'<span class="tag">rascunho</span>':""}<small>${fmtD(n.data_publicacao)}${n.categoria?" · "+esc(n.categoria):""}</small></button></li>`).join("")||'<li style="padding:8px;color:#bfc7b5">Nenhuma notícia.</li>';
   const cats=[...new Set(items.flatMap(n=>n.categoria.split(";").map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
   $("catlist").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+  const emb=items.filter(n=>isEmbedded(n.imagem_url)||/src="data:image/i.test(n.conteudo_html)).length;
+  const cv=$("convert");cv.hidden=!emb;cv.textContent=`Converter imagens embutidas (${emb})…`;
   const kb=Math.round(new Blob([toCSV()]).size/1024);
-  $("csvinfo").textContent=`${items.length} notícia(s) · ${kb} KB${unsent?" · alterações ainda não baixadas":""}${kb>800?" · arquivo grande: evite imagens embutidas":""}`;
+  $("csvinfo").textContent=`${items.length} notícia(s) · ${kb} KB${unsent?" · alterações ainda não baixadas":""}${kb>800?" · arquivo grande: converta as imagens embutidas em links":""}`;
 }
 $("items").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b&&confirmLeave())load(b.dataset.id)});
 $("lq").addEventListener("input",renderList);
@@ -380,7 +386,8 @@ function confirmLeave(){return !dirty||confirm("Há alterações não salvas nes
 $("newBtn").addEventListener("click",()=>{if(confirmLeave())blank()});
 $("form").addEventListener("input",()=>setDirty(true));
 $("f_img").addEventListener("input",coverPrev);
-function coverPrev(){const u=safeImgSrc($("f_img").value),i=$("coverPrev");if(u){i.src=u;i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}}
+const localImgs={}; /* caminho → blob local, só para a prévia nesta sessão */
+function coverPrev(){const v=$("f_img").value.trim(),u=localImgs[v]||safeImgSrc(v),i=$("coverPrev");if(u){i.src=u;i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}}
 function plainText(html){const d=document.createElement("div");d.innerHTML=html;return d.textContent.replace(/\s+/g," ").trim()}
 function uniqueId(base){let id=base||"noticia",k=2;while(items.some(n=>n.id===id&&n.id!==curId))id=`${base}-${k++}`;return id}
 /* Monta o registro da notícia que está no formulário (sem salvar). */
@@ -404,6 +411,7 @@ async function copyText(t){
   let ok=false;try{ok=document.execCommand("copy")}catch{}ta.remove();return ok;
 }
 $("cpOne").addEventListener("click",async()=>{
+  if(isEmbedded($("f_img").value)){note(EMB_MSG,true);return}
   const rec=collect();
   if(!rec){note("Informe o título da notícia antes de copiar.",true);return}
   const row=COLS.map(c=>csvCell(rec[c])).join(",");
@@ -414,6 +422,7 @@ $("cpOne").addEventListener("click",async()=>{
 });
 $("form").addEventListener("submit",e=>{
   e.preventDefault();
+  if(isEmbedded($("f_img").value)){note(EMB_MSG,true);return}
   const rec=collect();
   if(!rec){note("Informe o título da notícia.",true);return}
   const i=items.findIndex(n=>n.id===rec.id);
@@ -428,6 +437,10 @@ $("delBtn").addEventListener("click",()=>{
 });
 
 /* ---------- CSV: baixar, copiar, carregar ---------- */
+function saveBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
 function download(){
   const url=URL.createObjectURL(new Blob([toCSV()],{type:"text/csv;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download="noticias.csv";document.body.appendChild(a);a.click();a.remove();
@@ -440,7 +453,7 @@ $("up").addEventListener("change",e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   if(items.length&&!confirm("Substituir as notícias atuais pelas do arquivo escolhido?"))return;
   const r=new FileReader();
-  r.onload=()=>{items=parseItems(String(r.result));persist();unsent=false;blank();note(`${items.length} notícia(s) carregada(s) de ${f.name}.`)};
+  r.onload=()=>{items=parseItems(String(r.result));persist();unsent=false;blank();note(`${items.length} notícia(s) carregada(s) de ${f.name}.`+(items.some(n=>isEmbedded(n.imagem_url))?" Há capas embutidas: use “Converter imagens embutidas” para trocá-las por links.":""))};
   r.readAsText(f,"utf-8");
 });
 async function fromSite(){
@@ -554,18 +567,84 @@ $("b_table").addEventListener("click",async()=>{
   insertHtml(`<table><thead>${row("th")}</thead><tbody>${Array.from({length:R-1},()=>row("td")).join("")}</tbody></table><p><br></p>`);
 });
 
-/* Imagem de capa enviada do computador */
+/* Imagem de capa: o editor reduz a foto, baixa o arquivo e coloca só o caminho no campo (nunca base64) */
+function jpegBlob(file,max){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();
+      im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement("canvas");
+        c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+        c.toBlob(b=>b?res(b):rej(),"image/jpeg",.85)};
+      im.onerror=rej;im.src=fr.result};
+    fr.onerror=rej;fr.readAsDataURL(file);
+  });
+}
 $("coverUp").addEventListener("click",()=>$("coverFile").click());
 $("coverFile").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{$("f_img").value=await fileToDataUrl(f,1000);coverPrev();setDirty(true);note("Imagem embutida no CSV. Para um arquivo menor, hospede-a no repositório e use o caminho.")}
-  catch{note("Não foi possível ler a imagem.",true)}
+  try{
+    const blob=await jpegBlob(f,1600);
+    const base=(slug($("f_titulo").value)||"noticia").slice(0,70).replace(/-+$/,"")+"-capa";
+    const path=`noticias/${base}.jpg`;
+    localImgs[path]=URL.createObjectURL(blob);
+    saveBlob(blob,base+".jpg");
+    $("f_img").value=path;coverPrev();setDirty(true);
+    note(`Arquivo ${base}.jpg baixado (${Math.round(blob.size/1024)} KB). Coloque-o na pasta noticias/ do repositório; o campo já guarda o caminho ${path}.`);
+  }catch{note("Não foi possível ler a imagem.",true)}
+});
+
+/* Converter imagens embutidas (base64) de notícias já existentes em arquivos + links */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  const d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const f of files){
+    const name=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const head=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(time),...u16(date),...u32(crc),...u32(sz),...u32(sz),...u16(name.length),...u16(0)]);
+    parts.push(head,name,f.data);
+    central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(time),...u16(date),...u32(crc),...u32(sz),...u32(sz),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=head.length+name.length+sz;
+  }
+  const csize=central.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(csize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end],{type:"application/zip"});
+}
+$("convert").addEventListener("click",()=>{
+  if(!confirm("Converter as imagens embutidas em arquivos? O editor vai baixar um .zip com a pasta noticias/ e trocar os dados das imagens por links no CSV."))return;
+  const files=[],used=new Set(),mimes={jpg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
+  const toFile=(url,base)=>{
+    const m=String(url).match(/^data:image\/(png|jpe?g|webp|gif);base64,(.*)$/is);if(!m)return null;
+    const ext=m[1].toLowerCase().replace("jpeg","jpg");
+    let name=`${base}.${ext}`,k=2;while(used.has(name))name=`${base}-${k++}.${ext}`;used.add(name);
+    const bin=atob(m[2].replace(/\s/g,"")),u8=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    files.push({name:"noticias/"+name,data:u8});
+    const path="noticias/"+name;localImgs[path]=URL.createObjectURL(new Blob([u8],{type:mimes[ext]}));
+    return path;
+  };
+  let capas=0,corpo=0;
+  for(const it of items){
+    const base=(it.id||"noticia").slice(0,80).replace(/-+$/,"")||"noticia";
+    if(isEmbedded(it.imagem_url)){const p=toFile(it.imagem_url,base);if(p){it.imagem_url=p;capas++}}
+    if(/src="data:image/i.test(it.conteudo_html)){
+      const dv=document.createElement("div");dv.innerHTML=it.conteudo_html;let i=1;
+      dv.querySelectorAll("img").forEach(img=>{const p=toFile(img.getAttribute("src")||"",`${base}-${i}`);if(p){img.setAttribute("src",p);i++;corpo++}});
+      it.conteudo_html=sanitizeHtml(dv.innerHTML);
+    }
+  }
+  if(!files.length){note("Não há imagens embutidas para converter.");return}
+  saveBlob(makeZip(files),"imagens-noticias.zip");
+  persist();unsent=true;renderList();if(curId&&!dirty)load(curId);
+  note(`${capas} capa(s) e ${corpo} imagem(ns) do texto convertidas. Descompacte imagens-noticias.zip, envie a pasta noticias/ ao repositório e depois baixe o noticias.csv atualizado.`);
 });
 
 /* Pré-visualização */
 $("prevBtn").addEventListener("click",()=>{
   if(sourceMode)toVisual();
-  const img=safeImgSrc($("f_img").value);
+  const v0=$("f_img").value.trim(),img=localImgs[v0]||safeImgSrc(v0);
   $("prevBody").innerHTML=`<article class="article">${img?`<img src="${esc(img)}" alt="">`:""}<h1>${esc($("f_titulo").value||"Sem título")}</h1>${sanitizeHtml(ed.innerHTML)}</article>`;
   $("prev").showModal();
 });
