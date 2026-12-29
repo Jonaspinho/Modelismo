@@ -3748,8 +3748,7 @@ document.addEventListener(""keydown"", function(event) {
 
   <p><strong>Localização:</strong></p>
 
-   <p><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3142.5862184751886!2d-84.60104302284293!3d38.03342489721683!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x884242af0dafe523%3A0xb1957ac3d2586e57!2sAviation%20Museum%20of%20Kentucky!5e0!3m2!1spt-BR!2sbr!4v1798570224415!5m2!1spt-BR!2sbr" width="auto" height="auto" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</p>
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3142.5862184751886!2d-84.60104302284293!3d38.03342489721683!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x884242af0dafe523%3A0xb1957ac3d2586e57!2sAviation%20Museum%20of%20Kentucky!5e0!3m2!1spt-BR!2sbr!4v1798570224415!5m2!1spt-BR!2sbr" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 
   <h2>Uma referência para os apaixonados por aviação e modelismo</h2>
 
