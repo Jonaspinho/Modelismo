@@ -207,6 +207,8 @@ No editor, marque **Modo avançado** acima da barra de formatação para escreve
 - O texto é salvo exatamente como escrito, com a marca `<!--avancado-->` no início do campo `conteudo_html`. É essa marca que faz o site tratar a notícia como avançada.
 - No site, o conteúdo roda dentro de um **iframe isolado** (`sandbox`): o JavaScript funciona, mas não acessa a página, os cookies nem o `localStorage` do site. Links abrem em nova aba.
 - A altura do iframe se ajusta sozinha ao conteúdo.
+- **Vídeos do YouTube e do Vimeo** colados no HTML (código "Incorporar", `<iframe src="https://www.youtube.com/embed/...">`) funcionam: o site os abre fora da área isolada, exatamente no lugar do vídeo, porque o YouTube recusa tocar quando o player está dentro de uma área isolada (mostra uma tela preta ou o "Erro 153"). Outros endereços de iframe continuam rodando dentro da área isolada.
+- **Janelas de imagem (lightbox/galeria):** quando um elemento do texto cobre a tela inteira (um lightbox, por exemplo), o site encaixa essa janela na parte visível da tela, deixa o fundo transparente e mantém a rolagem da notícia. A tecla Esc, o botão de fechar e o clique fora da imagem fecham normalmente.
 - Limites: o editor visual, a tradução automática e a medição de cliques dentro do texto não se aplicam a notícias avançadas. A capa, o título e o autor continuam normais.
 - Ao desmarcar o modo avançado, scripts, estilos e eventos são removidos do texto (o editor pede confirmação).
 - Cuidado: o código que você escrever roda no navegador de todos os leitores. Use só scripts e bibliotecas em que confia.
