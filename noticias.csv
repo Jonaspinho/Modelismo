@@ -4090,13 +4090,7 @@ document.addEventListener(""keydown"", function(event) {
   <p>No vídeo divulgado pela Traxxas, é possível observar o visual do novo 4Runner e sua proposta de utilização em terrenos irregulares.</p>
 
   <div class=""video"">
-    <iframe
-      src=""https://www.youtube.com/embed/ZzciAMcAJos""
-      title=""Traxxas apresenta o novo TRX-4M Toyota 4Runner""
-      loading=""lazy""
-      allow=""accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share""
-      allowfullscreen>
-    </iframe>
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/ZzciAMcAJos?si=e8geoJ0D9i-83j73" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   </div>
 
   <h2>Pré-encomendas e disponibilidade</h2>
